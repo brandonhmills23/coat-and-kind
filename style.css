@@ -408,6 +408,3 @@ dialog::backdrop{background:#13190f75}
 .sample img.sewn,.sample.edged img.sewn{filter:drop-shadow(0 .9px .7px #1c0f06aa) drop-shadow(0 0 1.5px #1c0f0633)}
 .sample.sticker img.sewn{filter:drop-shadow(0 2px 3px #0004)}
 .pick-title{text-align:center;margin:clamp(34px,4vw,60px) 0 0}
-.hero-cat{background:#20261b;border-top:4px solid var(--cream)}
-.hero-cat img{display:block;width:100%;height:clamp(438px,min(40vw,58.5svh),825px);object-fit:cover;object-position:50% 12%}
-@media(max-width:600px){.hero-cat img{height:clamp(360px,108vw,580px);object-position:68% 0}}
