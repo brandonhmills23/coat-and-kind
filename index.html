@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203d32">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Explore original dog and cat emblems, choose a coat and preview your wardrobe.">
+  <title>Coat &amp; Kind | Embroidered caps &amp; polos</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/fonts/eb-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/eb-garamond-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="dogs.js" defer></script>
+  <script src="cats.js" defer></script>
+  <script src="shop.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.25" cy="10.25" r="7.7"/><path d="m16 16 6 6"/></symbol>
+    <symbol id="tote" viewBox="0 0 24 24"><path d="M4 7.5h16l1 14H3zM8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="hamburger" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m4 4 16 16m0-16L4 20"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M3 12h18"/></symbol>
+  </svg>
+  <a href="#main" class="skip">Skip to content</a>
+  <div class="announcement">Concept mockups <span>·</span> <a href="#studio">Investor preview</a> <span>·</span> <a href="#home">Storefront</a></div>
+  <header>
+    <nav class="desktop" aria-label="Shop">
+      <a href="#catalog" class="line">Shop all</a>
+      <a href="#dogs" class="line">Dogs</a>
+      <a href="#cats" class="line">Cats</a>
+      <a href="#lookbook" class="line">Lookbook</a>
+    </nav>
+    <button class="mobile icon-button" aria-label="Open navigation" data-open="nav"><svg><use href="#hamburger"/></svg></button>
+    <a class="wordmark" href="#home" aria-label="Coat &amp; Kind home">Coat &amp; Kind</a>
+    <nav class="utility" aria-label="Tools">
+      <a href="#search" aria-label="Search breeds"><svg><use href="#magnify"/></svg><span>Search</span></a>
+      <button data-open="bag" aria-label="Open shopping bag"><svg><use href="#tote"/></svg><span>Bag</span><b id="count" data-empty="true">0</b></button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"><noscript>Turn on JavaScript to browse the collection preview.</noscript></main>
+  <footer>
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="#home">Coat &amp; Kind</a>
+        <p>One wardrobe. Every breed.</p>
+      </div>
+      <nav aria-label="Collections">
+        <h3 class="label">Collection</h3>
+        <a href="#catalog">Shop all</a><a href="#catalog/cap">Washed cap</a><a href="#catalog/polo">Piqué polo</a>
+        <a href="#breeds">Find your breed</a><a href="#request">Request a breed</a>
+      </nav>
+      <nav aria-label="Information">
+        <h3 class="label">Information</h3>
+        <a href="#story">Our story</a><a href="#faq">FAQ</a><a href="#shipping">Shipping &amp; returns</a>
+      </nav>
+      <div class="signup">
+        <h3>New breeds by email</h3>
+        <div><input aria-label="Email address" type="email" placeholder="Email address" disabled><button aria-label="Email signup not yet available" disabled><svg><use href="#arrow"/></svg></button></div>
+        <small>Signups are closed. No addresses collected.</small>
+      </div>
+    </div>
+    <div class="foot-note"><span>Coat &amp; Kind &nbsp; / &nbsp; Collection preview</span><span>All images are mockups. No orders or payments.</span></div>
+  </footer>
+  <dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+</body>
+</html>
