@@ -187,7 +187,7 @@ function searchCollection(append=false){
   }
   grid.insertAdjacentHTML('beforeend',html);
   $('#more-items').hidden=end>=count;
-  $('#stockCount').textContent=count?'Proposed prices, including U.S. delivery before tax':'No designs yet. Request your pet below.';
+  $('#stockCount').textContent=count?'Proposed prices before tax':'No designs yet. Request your pet below.';
 }
 function browse(group='breeds'){
   return `<section class="browse wrap" data-group="${group}">
@@ -235,7 +235,7 @@ const faqRows=rows => rows.map(([q,a])=>`<details name="answers"><summary>${q}${
 function editorial(route){
   if(route==='faq')return `<section class="reading">${title('Help','Frequently asked <em>questions.</em>')}${faqRows(faq)}</section>`;
   if(route==='shipping')return `<section class="reading">${title('Help','Shipping &amp; <em>returns.</em>')}
-    <h2>U.S. delivery</h2><p>The preview prices of $44 for a cap and $68 for a polo include standard U.S. delivery, before applicable tax.</p>
+    <h2>U.S. delivery</h2><p>Our proposed offer includes free standard U.S. shipping on orders of $40 or more before tax. Rates for smaller orders will be confirmed before checkout opens.</p>
     <p>Allow an estimated 7–16 business days for production and delivery of existing designs. New artwork would require additional time, to be confirmed before ordering.</p>
     <h2>Returns &amp; exchanges</h2><p>We haven’t finalized the return window or exchange terms for garments and commissioned artwork. The full policy will be available before we accept orders.</p>
     ${link('faq','More questions')}</section>`;
@@ -337,7 +337,7 @@ function bagBody(){
       </div>
     </div>`).join('')}</div>
     <div class="bag-total"><div class="name-price"><h3>Subtotal</h3><span aria-live="polite">$${bag.reduce((n,i)=>n+product[i.type].price*i.qty,0)}</span></div>
-    <p>Proposed prices · Before tax · U.S. delivery included<br>Concept availability and timing unconfirmed</p>
+    <p>Proposed prices · Before tax · Free standard U.S. shipping on $40+<br>Concept availability and timing unconfirmed</p>
     <button class="cta" disabled>Checkout unavailable</button>
     <p class="fine">Preview only. Refreshing clears your bag.</p>
     <button class="line" data-dismiss>Continue browsing</button></div>`;
