@@ -106,27 +106,15 @@ function swatches(type,col){
   return `<div class="swatches" role="group" aria-label="${product[type].title} color">${Object.keys(dyes).map(c=>`<button style="--dye:${c==='natural'&&['polo','sticker'].includes(type)?'#fff':dyes[c][1]}" aria-pressed="${c===col}" data-color="${c}" title="${colorName(type,c)}" aria-label="${colorName(type,c)}"></button>`).join('')}</div>`;
 }
 
-function studio(){
-  return `<section class="pitch">
-    <div class="pitch-top"><strong class="wordmark">Coat & Kind</strong><span class="label">Concept preview · Working name · All images are mockups</span></div>
-    <div class="pitch-intro">
-      <div><h1>One wardrobe.<br><em>Every breed.</em></h1>
-      <p>What if the little emblem on your favorite cap looked like your cat or dog?</p>
-      <p>Choose a silhouette, match the coat, then carry that emblem across a wardrobe of everyday pieces.</p></div>
-      <div class="pair">${displayItem('beanie','cat-mainecoon','forest',2)}${displayItem('cap','golden','natural',0)}</div>
-    </div>
-    <div class="pitch-stats">${[['30','Dog breeds & mixes'],['45','Cat breed studies'],['5','Cat coat patterns'],['14','Product concepts']].map(([n,t])=>`<div><strong>${n}</strong>${t}</div>`).join('')}</div>
-    <div class="pitch-demo"><div><h2>One drawing,<br><em>three coats.</em></h2><p>Start with a Maine Coon. Change the coat without changing the beanie, or pick a new knit color independently.</p>${link('lookbook/cat-mainecoon','Try the full wardrobe')}</div>
-    <div class="pitch-cats">${coats['cat-mainecoon'].map((n,i)=>`<a href="#beanie/cat-mainecoon/forest/${i}">${photo(artURL('cat-mainecoon',i),n+' Maine Coon')}<span>${n}</span></a>`).join('')}</div></div>
-    <div class="pitch-end"><div><h3>The launch plan</h3><p>Start online with made-to-order caps and polos, without stocking inventory. Add illustrations before expanding the product line.</p></div>
-    <div><h3>What still needs proof</h3><p>Test recognition at actual stitch size, wash durability and willingness to pay. Measure what it costs to win an order before scaling.</p></div></div>
-    <div class="pitch-bottom">Prelaunch · No orders or physical samples represented. Counts describe the design library, not sales or available inventory.</div>
-  </section>
-  <section class="collection wrap"><div class="group-head"><div class="label">Interactive product demo</div><h2>Make it <em>theirs.</em></h2><p>Choose a miniature pet, then a product color.</p></div>
-  <div class="product-grid full-range editorial-grid">${card('beanie','cat-mainecoon','forest',2)}${card('cap','lab','wine',1)}${card('polo','cat-tuxedo')}${card('socks','corgi')}</div>
-  <nav class="catalog-tabs">${link('cats','Explore cats')}${link('dogs','Explore dogs')}${link('lookbook','Open lookbook')}</nav></section>`;
-}
 function home(){
+  const row=(label,list)=>`<section class="breed-bar">
+    <div class="bar-heading"><h2>${label}</h2>${link(label==='Dogs'?'dogs':'cats','View all')}</div>
+    <div class="rail">
+      <button aria-label="Previous ${label}" data-shift="-1">${icon('down')}</button>
+      <div class="strip">${list.map(breedTile).join('')}</div>
+      <button aria-label="Next ${label}" data-shift="1">${icon('down')}</button>
+    </div>
+  </section>`;
   return `<section class="hero">
     <img src="img/hero.webp" alt="A dog and companion in the Coat & Kind collection preview" fetchpriority="high">
     <div class="hero-copy">
@@ -135,14 +123,9 @@ function home(){
       ${link('lookbook','Explore the lookbook','cta light')}
     </div>
   </section>
-  <section class="breed-bar">
-    <div class="bar-heading"><h2>Shop by breed</h2>${link('breeds','View all breeds')}</div>
-    <div class="rail">
-      <button aria-label="Previous breeds" data-shift="-1">${icon('down')}</button>
-      <div class="strip">${['golden','cat-mainecoon','corgi','cat-siamese','dachshund','cat-tuxedo','lab','cat-bengal','shiba','cat-ragdoll'].map(s=>breedTile(breedBy(s))).join('')}</div>
-      <button aria-label="Next breeds" data-shift="1">${icon('down')}</button>
-    </div>
-  </section>
+  <h2 class="pick-title">Select your <em>breed.</em></h2>
+  ${row('Dogs',breeds.filter(b=>!b.slug.startsWith('cat-')))}
+  ${row('Cats',breeds.filter(b=>b.slug.startsWith('cat-')))}
   <section class="collection wrap">
     <div class="group-head"><div class="label">The collection</div><h2>Everyday <em>favorites.</em></h2></div>
     <div class="product-grid full-range">${card('cap','golden','navy')}${card('polo','cat-tuxedo')}${card('beanie','cat-mainecoon','forest')}${card('socks','dachshund')}</div>
@@ -167,10 +150,10 @@ function lookbook(slug,tone){
   const mix=['golden','cat-siamese','cat-mainecoon','dachshund','cat-ragdoll','shiba','cat-tuxedo','frenchie','cat-bengal','goldendoodle','whippet','golden','cat-tabby','cat-calico'];
   return `<section class="browse wrap">
     ${title('The lookbook','One wardrobe. <em>Every breed.</em>')}
-    <div class="switch-dog"><label for="wardrobe">See all 14 pieces with</label>
+    <div class="switch-dog"><label for="wardrobe">See the collection with</label>
     <select id="wardrobe"><option value="">Mixed selection</option>${menuOptions(slug)}</select></div>
     ${selected?picker(slug,tone):''}
-    ${selected?'<p class="fine centered">Choose a coat above for all 14 pieces, or change one below.</p>':''}
+    ${selected?'<p class="fine centered">Choose a coat above for the whole collection, or change one below.</p>':''}
     <p class="fine centered">Tap an illustration to change the coat. Tap a swatch to change the product.</p>
     <div class="product-grid full-range editorial-grid">${range.map((type,i)=>card(type,selected?.slug||mix[i],type==='beanie'?'forest':type==='cap'?'navy':'natural',selected?tone:0)).join('')}</div>
     <div class="request-row">${link('breeds','Find another breed or mix')}</div>
@@ -204,7 +187,7 @@ function searchCollection(append=false){
   }
   grid.insertAdjacentHTML('beforeend',html);
   $('#more-items').hidden=end>=count;
-  $('#stockCount').textContent=count?count+' '+(count===1?'mockup':'mockups')+' · Proposed prices, including U.S. delivery before tax':'No designs yet. Request your pet below.';
+  $('#stockCount').textContent=count?'Proposed prices, including U.S. delivery before tax':'No designs yet. Request your pet below.';
 }
 function browse(group='breeds'){
   return `<section class="browse wrap" data-group="${group}">
@@ -228,19 +211,19 @@ function filter(){
   const future=group==='cats'?[]:pending.filter(n=>!lastSearch||(key&&normalize(n+' '+(nickname[n]||'')).includes(key)));
   $('#illustrated').hidden=!regular.length;
   $('#future').innerHTML=future.length?`<h2>Request only</h2><p>These emblems haven’t been drawn yet. Requests are closed during the preview.</p><div class="pending">${future.map(n=>link('request/'+pending.indexOf(n),n)).join('')}</div>`:'';
-  $('#results').textContent=matches.length+future.length?matches.length+' illustrated'+(future.length?' · '+future.length+' request only':''):'No match yet. You can preview a request for any breed or mix.';
+  $('#results').textContent=matches.length+future.length?'':'No match yet. You can preview a request for any breed or mix.';
 }
 
 function breedPage(b){
   return `<section class="breed-page wrap">
     ${back('breeds','All breeds')}
     <div class="group-head">${photo('img/'+b.slug+'.png','',b.slug,false)}<h1>${b.name}</h1>
-    <p>${b.pattern?'Cat coat pattern · ':''}Choose a style to see your emblem up close.</p>${link('lookbook/'+b.slug,'Match one coat across all 14 pieces')}</div>
+    <p>${b.pattern?'Cat coat pattern · ':''}Choose a style to see your emblem up close.</p>${link('lookbook/'+b.slug,'Match one coat across the whole collection')}</div>
     <div class="product-grid full-range">${range.map(t=>card(t,b.slug,t==='polo'?'navy':'natural')).join('')}</div>
   </section>`;
 }
 const faq=[
-  ['Can I order now?', 'Not yet. Caps and polos are the pilot. Other designs are concepts only. Prices are proposals. All images are mockups and the bag is for preview only.'],
+  ['Can I order now?', 'Not yet. These designs are concepts. Prices are proposals. All images are mockups and the bag is for preview only.'],
   ['Can I request a mix or an uncommon breed?', 'Yes, that’s the idea behind the <a href="#request">breed request</a>. A new emblem would add $99 to the item price. It would join the shared collection rather than be a one-off portrait. Requests are closed during this preview.'],
   ['When would my order arrive?', 'The estimate for existing designs is 7–16 business days in the U.S., including production and delivery. New artwork would take extra time. This is a planning estimate, not a guaranteed arrival date.'],
   ['Will the finished stitches match the preview?', 'These are digital illustrations and garment mockups. Thread colors, scale, placement and fine details may change when we test physical samples.'],
@@ -362,7 +345,7 @@ function bagBody(){
 function openDrawer(mode){
   const isBag=mode==='bag';
   drawer.innerHTML=`<div class="tray-head"><h2 id="drawer-title">${isBag?'Preview bag':'Coat & Kind'}</h2><button aria-label="Close" class="icon-button" data-dismiss autofocus>${icon('close')}</button></div>
-    ${isBag?bagBody():`<nav class="mobile-nav" aria-label="Menu">${[['cats','Cats'],['dogs','Dogs'],['breeds','Find your breed'],['lookbook','Lookbook'],['catalog','Shop all'],['studio','Investor preview'],['request','Request a breed'],['story','Our story'],['faq','FAQ'],['shipping','Shipping & returns']].map(([href,l])=>link(href,l,'nav-option')).join('')}</nav>`}`;
+    ${isBag?bagBody():`<nav class="mobile-nav" aria-label="Menu">${[['cats','Cats'],['dogs','Dogs'],['breeds','Find your breed'],['lookbook','Lookbook'],['catalog','Shop all'],['request','Request a breed'],['story','Our story'],['faq','FAQ'],['shipping','Shipping & returns']].map(([href,l])=>link(href,l,'nav-option')).join('')}</nav>`}`;
   if(!drawer.open) drawer.showModal();
 }
 
@@ -373,7 +356,7 @@ function render(){
   let page='';
   if(route==='breeds'||route==='search')page=browse();
   else if(['cats','dogs'].includes(route))page=browse(route);
-  else if(route==='studio'||!route)page=studio();
+  
   else if(route==='catalog')page=catalog(slug);
   else if(route==='lookbook')page=lookbook(slug,['1','2'].includes(color)?+color:0);
   else if(route==='breed')page=breedPage(b);
@@ -485,7 +468,7 @@ document.addEventListener('click',event=>{
   }else if(d.view){
     view=+d.view;showMedia();
   }else if(d.shift){
-    const strip=$('.strip'), move=+d.shift, end=strip.scrollWidth-strip.clientWidth;
+    const strip=$('.strip',btn.closest('.rail')), move=+d.shift, end=strip.scrollWidth-strip.clientWidth;
     const step=strip.firstElementChild.getBoundingClientRect().width;
     const next=move>0&&strip.scrollLeft>=end-1?0:move<0&&strip.scrollLeft<1?end:strip.scrollLeft+move*Math.max(1,Math.floor(strip.clientWidth/step))*step;
     strip.scrollTo({left:next,behavior:reduced.matches?'instant':'smooth'});
