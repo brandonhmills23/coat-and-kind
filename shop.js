@@ -123,6 +123,7 @@ function home(){
       ${link('lookbook','Explore the lookbook','cta light')}
     </div>
   </section>
+  <section class="hero-cat"><img src="img/hero-cat.webp" alt="A cat and companion wearing a matching cat cap, concept mockup"></section>
   <h2 class="pick-title">Select your <em>breed.</em></h2>
   ${row('Dogs',breeds.filter(b=>!b.slug.startsWith('cat-')))}
   ${row('Cats',breeds.filter(b=>b.slug.startsWith('cat-')))}
