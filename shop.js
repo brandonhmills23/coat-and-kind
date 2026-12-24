@@ -3,6 +3,7 @@
 const breeds = [
   ['golden','Golden Retriever','goldie goldy golden retriever goldens'],
   ['frenchie','French Bulldog','frenchie frenchy bouledogue francais frenchies'],
+  ['lab','Labrador Retriever','lab labs labrador'],
   ['dachshund','Dachshund','doxie doxen sausage dog weiner wiener hotdog dashund miniature dachshund teckel doxies'],
   ['corgi','Pembroke Welsh Corgi','pembroke corgi corgis welsh corgi'],
   ['goldendoodle','Goldendoodle','golden doodle goldenpoo groodle goldendoodles'],
@@ -10,191 +11,200 @@ const breeds = [
   ['shiba','Shiba Inu','shibe shibas shiba inu'],
   ['whippet','Whippet','whip whippets sighthound'],
   ['borzoi','Borzoi','russian wolfhound borzois borzoys sighthound'],
-  ['xolo','Xoloitzcuintli','xolo mexican hairless xoloitzcuintle xolos']
-  ,...additions
+  ['xolo','Xoloitzcuintli','xolo mexican hairless xoloitzcuintle xolos'],
+  ...additions
 ].map(([slug,name,aliases])=>({slug,name,aliases}));
 for(const [slug,name,tones,pattern] of cats){
   coats[slug]=tones;
   breeds.push({slug,name,pattern,aliases:'cat kitten feline '+(pattern?'domestic shorthair mixed coat pattern ':'')+({'Tabby':'orange ginger tabbies','Tortoiseshell':'tortie','Piebald':'cow cat bicolor','Tuxedo':'black white','Maine Coon':'mainecoon','Sphynx':'hairless sphinx'}[name]||'')});
 }
-const pet=slug=>slug.startsWith('cat-')?'Cat':'Dog';
-function menuOptions(selected){
-  return ['Dog','Cat','Pattern'].map(group=>`<optgroup label="${group==='Pattern'?'Cat coat patterns':group+'s'}">${breeds.filter(b=>(b.pattern?'Pattern':pet(b.slug))===group).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="${b.slug}" ${b.slug===selected?'selected':''}>${b.name}</option>`).join('')}</optgroup>`).join('');
-}
+
+// place: [x, y, width] of the emblem, in percent of the product picture
 const product = {
-  cap: {title:'The Washed Cap', price:44, light:'Natural', fit:'One size, adjustable', copy:'A relaxed crown and curved brim, with a tiny breed emblem centered above the bill.'},
-  polo: {title:'The Piqué Polo', price:68, light:'White', fit:'S to 2XL', copy:'A classic collared polo with a single embroidered breed emblem just over the heart.'}
+  cap: {title:'The Washed Cap', short:'washed cap', light:'Natural', shade:'#e7d9bf',
+    copy:'A soft, unstructured crown and a curved brim.',
+    places:{front:['Front',50,32,12],side:['Off center',63.5,33.5,9]}},
+  crew: {title:'The Crewneck', short:'crewneck', light:'Oat', shade:'#ddd3c4',
+    copy:'A relaxed sweatshirt with a ribbed collar, cuffs and hem.',
+    places:{chest:['Left chest',63,34,7.6],center:['Center chest',50,38,17]}},
+  hoodie: {title:'The Hoodie', short:'hoodie', light:'Sand', shade:'#d9bd92',
+    copy:'A warm pullover with a drawstring hood and a front pocket.',
+    places:{chest:['Left chest',64,40,7.6],center:['Center chest',50,47.3,11]}}
 };
-const extensions=[
- ['beanie','Cuffed Beanie',38,'Oat','A folded ribbed cuff frames the emblem. Try the forest version for a darker knit.','Forest'],
- ['socks','Crew Socks',24,'Ivory','A matching pair with forest stripes and a printed emblem below each cuff.'],
- ['crew','Crewneck',74,'Oat','A quiet chest emblem on a relaxed sweatshirt.','Navy'],
- ['zip','Quarter-Zip',118,'Oat','A stand collar and a single emblem beside the zip. An unbranded base is still under review.'],
- ['tee','Everyday Tee',38,'Ivory','A short-sleeved tee with a printed emblem over the heart.'],
- ['hoodie','Hoodie',88,'Sand','A warm pullover with the emblem tucked above the pouch pocket.'],
- ['tote','Canvas Tote',30,'Natural','Long handles and a larger drawing centered on the canvas.'],
- ['pants','Pajama Pants',68,'Sage','A drawstring waist and a single printed emblem on the upper leg.'],
- ['bandana','Pet Bandana',32,'Oat','A matching piece for your pet. On hold for sizing and safety review.'],
- ['set','Matching Set',72,'Natural','A washed cap for you and a matching bandana for your pet. Pending fit and safety review.'],
- ['mug','Morning Mug',24,'Ivory','A single breed drawing on a simple ceramic mug.'],
- ['sticker','Breed Sticker',9,'White','A white-bordered cutout of the original illustration. An add-on concept only.']
-];
-for(const [id,name,price,light,copy,dark] of extensions)product[id]={title:'The '+name,price,light,copy,dark,concept:true};
 const range=Object.keys(product);
-const sizes = ['S','M','L','XL','2XL'];
+const dyes={natural:['Natural','#e7d9bf'],navy:['Navy','#28354b'],forest:['Forest','#294838'],wine:['Burgundy','#7d3543']};
+const NAME_MAX=12;
+
 const $ = (s,ctx=document)=>ctx.querySelector(s);
 const $$ = (s,ctx=document)=>Array.from(ctx.querySelectorAll(s));
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const main = $('#main'), drawer = $('#drawer');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const breedBy = slug => breeds.find(b=>b.slug===slug) || breeds[0];
-const dyes={natural:['Natural','#e7d9bf'],navy:['Navy','#28354b'],forest:['Forest','#294838'],sage:['Sage','#89947b'],wine:['Burgundy','#7d3543'],blue:['Coastal blue','#7e9bb4']};
-const colorName=(type,col)=>col==='natural'?product[type].light:dyes[col][0];
-const spots={cap:[50,32,12],polo:[61.5,29.5,3.7],beanie:[51,66,17],socks:[49,31,9],crew:[64,34,6.6],tee:[63,34,7],hoodie:[65,39,7],tote:[51,63,24],zip:[66,36,6.7],pants:[62,31,8],bandana:[47,48,18],mug:[44,48,25],sticker:[50,50,65]};
-const artURL=(slug,tone)=>'img/coats/'+slug+'-'+tone+'.webp';
-let activeCoat=0;
-function displayItem(type,slug,col,tone=0,zoom=false,life=false){
-  const alt=breedBy(slug).name+', '+coats[slug][tone]+' · '+colorName(type,col)+' '+product[type].title.slice(4)+' mockup';
-  if(type==='set')return `<div class="duo">${displayItem('cap',slug,col,tone)}${displayItem('bandana',slug,col,tone)}</div>`;
-  let [x,y,w]=life?(type==='cap'?[44.45,17.6,14.4]:[63.6,47.9,8]):spots[type];
-  if(type==='beanie'&&col!=='natural'){x=49;y=65;}
-  const dark=['forest','navy','wine'].includes(col);
-  const emblem=(cx,cy)=>`<img class="sewn" style="left:${cx}%;top:${cy}%;width:${w}%;height:${life?w*.663:w}%" src="${artURL(slug,tone)}" alt="">`;
-  return `<div role="img" aria-label="${alt}" class="sample ${type} ${dark?'edged':''} ${zoom?'zoom':''} ${life?'worn':''}" style="--dye:${type==='sticker'&&col==='natural'?'#fff':dyes[col][1]}">
-    ${type==='sticker'?'':photo('img/studio/'+type+'-'+(life?'life':col)+'.webp','','fabric')}
-    ${type==='sticker'?`<span class="cutline" style="mask-image:url(img/coats/${slug}-cut.png)"></span>`:''}${emblem(x,y)}${type==='socks'?emblem(69,34):''}</div>`;
-}
-function picker(slug,tone){
-  return `<div class="tones" role="group" aria-label="${pet(slug)} color">${coats[slug].map((label,i)=>`<button data-tone="${i}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}<span>${label}</span></button>`).join('')}</div>`;
-}
+const pet = slug => slug.startsWith('cat-')?'Cat':'Dog';
+const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const colorName = (type,col)=>col==='natural'?product[type].light:dyes[col][0];
+const colorHex = (type,col)=>col==='natural'?product[type].shade:dyes[col][1];
+const artURL = (slug,tone)=>`img/coats/${slug}-${tone}.webp`;
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
-const back = (href,title)=>`<a class="back" href="#${href}">${icon('arrow')} ${title}</a>`;
-const title = (label,h)=>`<div class="title"><div class="label">${label}</div><h1>${h}</h1></div>`;
-const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let bag=[], chosen='golden', currentType='cap', activeColor='natural', activeSize='', view=0, lastSearch='';
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp`,'','',lazy);
+const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
+const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
-function breedTile(b) {
-  return `<a class="breed-tile" href="#breed/${b.slug}" aria-label="${b.name}">
-    ${photo('img/'+b.slug+'.png','',b.slug,false)}
-    <span>${b.slug==='corgi'?'<span class="short">Corgi</span><span class="full">Pembroke Welsh Corgi</span>':b.name}</span>
-  </a>`;
+// The email form appears once config.js has a form address. Adding ?preview=signup
+// to the page address shows it in test mode, where nothing is sent.
+const testing = !site.signup.action && new URLSearchParams(location.search).get('preview')==='signup';
+const signupOn = Boolean(site.signup.action) || testing;
+$$('[data-signup]').forEach(el=>el.hidden=!signupOn);
+
+// ---------- A design and its link ----------
+// #cap/lab/navy/2?place=side&flip=1&name=Biscuit&with=cat-tabby.0
+const blank = {type:'cap',slug:'golden',col:'navy',tone:0,place:'',flip:false,name:'',second:'',tone2:0};
+let design = {...blank}, view='front', lastSearch='';
+const cleanName = s=>s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .&'’-]/gu,'').replace(/\s+/g,' ').slice(0,NAME_MAX);
+function readDesign(type,parts,query){
+  const q=new URLSearchParams(query);
+  const [slug,col,tone]=parts;
+  const [second,tone2]=(q.get('with')||'').split('.');
+  const known=breeds.some(b=>b.slug===second);
+  return {type, slug:breedBy(slug).slug, col:Object.hasOwn(dyes,col)?col:'navy', tone:+(['1','2'].includes(tone)&&tone),
+    place:Object.hasOwn(product[type].places,q.get('place'))?q.get('place'):Object.keys(product[type].places)[0],
+    flip:q.get('flip')==='1', name:cleanName(q.get('name')||'').trim(), second:known?second:'', tone2:known&&['1','2'].includes(tone2)?+tone2:0};
+}
+function designHash(d){
+  const q=new URLSearchParams();
+  if(d.place&&d.place!==Object.keys(product[d.type].places)[0])q.set('place',d.place);
+  if(d.flip)q.set('flip','1');
+  if(d.name.trim())q.set('name',d.name.trim());
+  if(d.second)q.set('with',d.second+'.'+d.tone2);
+  const extra=q.toString();
+  return '#'+[d.type,d.slug,d.col,d.tone].join('/')+(extra?'?'+extra:'');
+}
+function describe(d){
+  const one=(s,t)=>`${breedBy(s).name} (${coats[s][t].toLowerCase()})`;
+  return `${colorName(d.type,d.col)} ${product[d.type].short} with ${one(d.slug,d.tone)}${d.second?' and '+one(d.second,d.tone2):''}${d.name.trim()?`, “${d.name.trim()}” stitched below`:''}`;
 }
 
-function card(type,slug,col='natural',tone=0){
-  const p=product[type], b=breedBy(slug);
+// Draws the emblem, second pet and name on the product picture.
+function garment(d,mode=''){
+  const p=product[d.type], dark=d.col!=='natural';
+  const places=p.places, key=Object.hasOwn(places,d.place)?d.place:Object.keys(places)[0];
+  let [,x,y,w]=places[key];
+  if(mode==='worn')[x,y,w]=[44.45,17.6,14.4];
+  const sew=(slug,tone)=>`<img class="${dark&&mode!=='worn'&&darkCoats.includes(slug+'-'+tone)?'lift':''}" src="${artURL(slug,tone)}" alt="">`;
+  const size=d.second?w*.92:w;
+  const zoom=mode==='close'?Math.min(4.6,(d.second?46:58)/(d.second?size*2:size)):1;
+  return `<div role="img" aria-label="${esc(describe(d))}, digital mockup" class="sample ${d.type} ${mode}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom}">
+    ${photo(`img/studio/${d.type}-${mode==='worn'?'life':d.col}.webp`,'','fabric',!mode)}
+    <div class="stitching ${d.flip?'flip':''} ${dark&&mode!=='worn'?'on-dark':''}"><div class="pets">${sew(d.slug,d.tone)}${d.second?sew(d.second,d.tone2):''}</div>${d.name.trim()?`<span class="pet-name">${esc(d.name.trim())}</span>`:''}</div>
+  </div>`;
+}
+
+// ---------- Shared pieces ----------
+function menuOptions(selected){
+  return ['Dog','Cat','Pattern'].map(group=>`<optgroup label="${group==='Pattern'?'Cat coat patterns':group+'s'}">${breeds.filter(b=>(b.pattern?'Pattern':pet(b.slug))===group).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="${b.slug}" ${b.slug===selected?'selected':''}>${b.name}</option>`).join('')}</optgroup>`).join('');
+}
+function breedTile(b){
+  return `<a class="breed-tile" href="#breed/${b.slug}" aria-label="${b.name}">${tile(b.slug)}
+    <span>${b.slug==='corgi'?'<span class="short">Corgi</span><span class="full">Pembroke Welsh Corgi</span>':b.name}</span></a>`;
+}
+function tonePicker(slug,tone,which){
+  return `<div class="tones" role="group" aria-label="${breedBy(slug).name} coat">${coats[slug].map((label,i)=>`<button data-tone="${i}" data-which="${which}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}<span>${label}</span></button>`).join('')}</div>`;
+}
+function swatches(type,col){
+  return `<div class="swatches" role="group" aria-label="${product[type].title} color">${Object.keys(dyes).map(c=>`<button style="--dye:${colorHex(type,c)}" aria-pressed="${c===col}" data-color="${c}" title="${colorName(type,c)}" aria-label="${colorName(type,c)}"></button>`).join('')}</div>`;
+}
+function card(type,slug,col,tone=0){
+  const d={...blank,type,slug,col,tone};
   return `<article class="product-card" data-type="${type}" data-slug="${slug}" data-selected="${tone}">
-    <a href="#${type}/${slug}/${col}/${tone}">
-      <div class="still">${displayItem(type,slug,col,tone)}<small>${p.concept?'Concept':'Pilot'} mockup</small></div>
-      <div class="name-price"><h3>${p.title}</h3><span>$${p.price}</span></div>
-    </a>
+    <a href="${designHash(d)}"><div class="still">${garment(d)}<small>Mockup</small></div><h3>${product[type].title}</h3></a>
+    <p class="breed-caption">${breedBy(slug).name}, <span data-coat-label aria-live="polite">${coats[slug][tone].toLowerCase()}</span></p>
     <div class="card-foot">
-      <p class="breed-caption">${b.name}</p>
-      <div class="variant-row">
-        <div>${pet(slug)} color<span data-coat-label aria-live="polite">${coats[slug][tone]}</span></div>
-        <div class="coat-icons" role="group" aria-label="${b.name} coat color">${coats[slug].map((name,i)=>`<button data-coat="${i}" title="${name}" aria-label="${name}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}</button>`).join('')}</div>
-      </div>
-      <div class="variant-row">
-        <div>${type==='sticker'?'Border':'Product'} color<span data-color-label aria-live="polite">${colorName(type,col)}</span></div>
-        ${swatches(type,col)}
-      </div>
+      <div class="coat-icons" role="group" aria-label="${breedBy(slug).name} coat">${coats[slug].map((name,i)=>`<button data-coat="${i}" title="${name}" aria-label="${name}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}</button>`).join('')}</div>
+      ${swatches(type,col)}
     </div>
   </article>`;
 }
+const drawnNames=new Set(breeds.map(b=>b.name));
+const pending=["Australian Cattle Dog","Bedlington Terrier","Brussels Griffon","Cockapoo","Greyhound","Italian Greyhound","Mudi","Nova Scotia Duck Tolling Retriever","Otterhound","Puli","Samoyed","Schipperke","Wirehaired Pointing Griffon"].filter(n=>!drawnNames.has(n));
+const nickname={'Australian Cattle Dog':'blue heeler red heeler','Nova Scotia Duck Tolling Retriever':'toller'};
 
-function swatches(type,col){
-  return `<div class="swatches" role="group" aria-label="${product[type].title} color">${Object.keys(dyes).map(c=>`<button style="--dye:${c==='natural'&&['polo','sticker'].includes(type)?'#fff':dyes[c][1]}" aria-pressed="${c===col}" data-color="${c}" title="${colorName(type,c)}" aria-label="${colorName(type,c)}"></button>`).join('')}</div>`;
+function signup(kind='notify',breed=''){
+  const ask=kind==='request';
+  if(!signupOn)return `<div class="signup-off"><p><strong>The email list opens soon.</strong> ${ask?'That’s where you’ll be able to ask for a breed. Until then, there’s nothing to fill in here.':'We’re not taking orders or email addresses yet. When we are, you’ll sign up right here.'}</p></div>`;
+  return `<form class="signup-form" data-kind="${kind}" novalidate>
+    ${testing?'<p class="test-note">Test mode. Nothing you type is sent.</p>':''}
+    <label for="signup-email">Email address</label>
+    <input id="signup-email" name="email" type="email" autocomplete="email" required>
+    <label for="signup-breed">${ask?'Breed or mix to draw':'Your dog or cat’s breed <span>(optional)</span>'}</label>
+    <input id="signup-breed" name="breed" maxlength="80" list="breed-names" value="${esc(breed)}" ${ask?'required':''}>
+    <datalist id="breed-names">${breeds.map(b=>`<option value="${b.name}">`).join('')}</datalist>
+    <button class="cta" type="submit">${ask?'Send my request':'Notify me'}</button>
+    <p class="form-status" role="status"></p>
+    <p class="fine">We’ll only write about Coat &amp; Kind. Unsubscribe any time. <a href="#privacy">Privacy</a></p>
+  </form>`;
 }
 
+// ---------- Pages ----------
 function home(){
   const row=(label,list)=>`<section class="breed-bar">
-    <div class="bar-heading"><h2>${label}</h2>${link(label==='Dogs'?'dogs':'cats','View all')}</div>
+    <div class="bar-heading"><h3>${label}</h3>${link(label.toLowerCase(),'View all')}</div>
     <div class="rail">
       <button aria-label="Previous ${label}" data-shift="-1">${icon('down')}</button>
       <div class="strip">${list.map(breedTile).join('')}</div>
       <button aria-label="Next ${label}" data-shift="1">${icon('down')}</button>
     </div>
   </section>`;
+  const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    <img src="img/hero.webp" alt="A dog and companion in the Coat & Kind collection preview" fetchpriority="high">
+    <img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
-      <p>Choose your breed, match their coat,<br>then pick your color.</p>
-      ${link('lookbook','Explore the lookbook','cta light')}
+      <p>Your dog or cat, embroidered small on caps, crewnecks and hoodies. Coming soon.</p>
+      <div class="hero-actions">${link('breeds','Find your breed','cta light')}${signupOn?'<a class="hero-link" href="#notify">Notify me</a>':''}</div>
     </div>
   </section>
-  <h2 class="pick-title">Select your <em>breed.</em></h2>
-  ${row('Dogs',breeds.filter(b=>!b.slug.startsWith('cat-')))}
-  ${row('Cats',breeds.filter(b=>b.slug.startsWith('cat-')))}
-  <section class="collection wrap">
-    <div class="group-head"><div class="label">The collection</div><h2>Everyday <em>favorites.</em></h2></div>
-    <div class="product-grid full-range">${card('cap','golden','navy')}${card('polo','cat-tuxedo')}${card('beanie','cat-mainecoon','forest')}${card('socks','dachshund')}</div>
-    <p class="centered">${link('catalog','Explore the full collection')}</p>
-  </section>
-  <section class="feature">
-    <div class="scene">${photo('img/cap-life.webp','A Golden Retriever cap worn outdoors, concept image')}</div>
+  <h2 class="pick-title">Find your <em>breed.</em></h2>
+  ${row('Dogs',breeds.filter(b=>pet(b.slug)==='Dog'))}
+  ${row('Cats',breeds.filter(b=>pet(b.slug)==='Cat'))}
+  <section class="yours">
+    <div class="yours-picture">${garment(sample,'close')}</div>
     <div class="feature-copy">
-        <div class="label">The breed library</div>
-      <h2>Missing <em>yours?</em></h2>
-      <p>A long nose. A folded ear. That unmistakable curl. Tell us which breed or mix you’d like us to draw next.</p>
-      ${link('request','Request a breed')}
+      <h2>Make it <em>yours.</em></h2>
+      <p>Match their coat. Put a second pet beside the first. Add a name. Try it on a cap, crewneck or hoodie in four colors.</p>
+      <a class="cta light" href="${designHash(sample)}">Start with this one ${icon('arrow')}</a>
     </div>
   </section>
-  <section class="questions wrap"><h2>Before you <em>choose.</em></h2><div>${faqRows(faq.slice(0,3))}${link('faq','All questions')}</div></section>`;
+  <section class="collection wrap">
+    <div class="group-head"><h2>The first <em>three.</em></h2></div>
+    <div class="product-grid">${card('cap','lab','navy',2)}${card('crew','cat-siamese','wine')}${card('hoodie','dachshund','natural')}</div>
+  </section>
+  ${notifyBand()}
+  <section class="questions wrap"><h2>Good to <em>know.</em></h2><div>${faqRows(faq.slice(0,4))}${link('faq','All questions')}</div></section>`;
 }
-
-const pending=["Australian Cattle Dog","Australian Shepherd","Basenji","Beagle","Bedlington Terrier","Bernedoodle","Bernese Mountain Dog","Border Collie","Boston Terrier","Boxer","Brussels Griffon","Cane Corso","Cavalier King Charles Spaniel","Cavapoo","Chihuahua","Cockapoo","Doberman","English Bulldog","German Shepherd","German Shorthaired Pointer","Greyhound","Italian Greyhound","Labradoodle","Labrador Retriever","Miniature Schnauzer","Mudi","Nova Scotia Duck Tolling Retriever","Otterhound","Pomeranian","Poodle","Pug","Puli","Rottweiler","Samoyed","Schipperke","Shih Tzu","Siberian Husky","Vizsla","Wirehaired Pointing Griffon","Yorkshire Terrier"].filter(n=>!breeds.some(b=>b.name===n));
-const nickname={'Yorkshire Terrier':'yorkie','Australian Shepherd':'aussie','German Shepherd':'gsd','Australian Cattle Dog':'blue heeler red heeler','German Shorthaired Pointer':'gsp','Nova Scotia Duck Tolling Retriever':'toller','Bernese Mountain Dog':'berner','Labrador Retriever':'lab','Cavalier King Charles Spaniel':'cavaliers cavies'};
-function lookbook(slug,tone){
-  const selected=breeds.find(b=>b.slug===slug);
-  const mix=['golden','cat-siamese','cat-mainecoon','dachshund','cat-ragdoll','shiba','cat-tuxedo','frenchie','cat-bengal','goldendoodle','whippet','golden','cat-tabby','cat-calico'];
+function notifyBand(){
+  return `<section class="notify"><div class="notify-copy"><h2>Be there on <em>day one.</em></h2><p>${signupOn?'We’ll email you when the shop opens.':'The shop opens with caps, crewnecks and hoodies.'}</p></div>${signup()}</section>`;
+}
+function collection(slug='',tone=0){
+  const b=breeds.find(x=>x.slug===slug), mix=['frenchie','cat-mainecoon','golden'], cols=['forest','navy','wine'];
   return `<section class="browse wrap">
-    ${title('The lookbook','One wardrobe. <em>Every breed.</em>')}
-    <div class="switch-dog"><label for="wardrobe">See the collection with</label>
-    <select id="wardrobe"><option value="">Mixed selection</option>${menuOptions(slug)}</select></div>
-    ${selected?picker(slug,tone):''}
-    ${selected?'<p class="fine centered">Choose a coat above for the whole collection, or change one below.</p>':''}
-    <p class="fine centered">Tap an illustration to change the coat. Tap a swatch to change the product.</p>
-    <div class="product-grid full-range editorial-grid">${range.map((type,i)=>card(type,selected?.slug||mix[i],type==='beanie'?'forest':type==='cap'?'navy':'natural',selected?tone:0)).join('')}</div>
-    <div class="request-row">${link('breeds','Find another breed or mix')}</div>
+    ${b?back('breeds','All breeds'):''}
+    ${b?`<div class="group-head">${tile(b.slug,false)}<h1>${b.name}</h1>${b.pattern?'<p>Cat coat pattern</p>':''}</div>`:title('The <em>collection.</em>','Three pieces, four colors, any breed we’ve drawn.')}
+    <div class="switch-dog"><label for="wardrobe">${b?'Change breed':'See it with'}</label>
+    <div class="select-wrap"><select id="wardrobe"><option value="">${b?'Mixed breeds':'Choose your breed'}</option>${menuOptions(slug)}</select>${icon('down')}</div></div>
+    ${b?`<div id="shared-tones">${tonePicker(b.slug,tone,'all')}</div>`:''}
+    <div class="product-grid">${range.map((t,i)=>card(t,b?.slug||mix[i],cols[i],b?tone:0)).join('')}</div>
+    <div class="request-row">Can’t find your breed or mix? ${link('request','Request a breed')}</div>
   </section>`;
-}
-function catalog(kind='all'){
-  if(!range.includes(kind))kind='all';
-  return `<section class="browse wrap">
-    ${title('The collection',kind==='all'?'All <em>styles.</em>':product[kind].title)}
-    <nav class="catalog-tabs" aria-label="Collection filters">${[['all','Shop all'],...range.map(id=>[id,product[id].title.slice(4)])].map(([id,label])=>`<a href="#catalog/${id}" aria-current="${id===kind?'page':'false'}">${label}</a>`).join('')}</nav>
-    <label class="searchbox">${icon('magnify')}<input type="search" id="garmentSearch" maxlength="70" placeholder="Filter by breed or nickname" aria-label="Filter by breed"></label>
-    <p class="fine centered" id="stockCount" role="status"></p>
-    <div class="product-grid full-range" id="range-grid" data-kind="${kind}"></div>
-    <p class="centered"><button id="more-items" class="cta">Show more styles</button></p>
-    <div class="request-row">Missing a breed or mix? ${link('request','Request a breed')}</div>
-  </section>`;
-}
-function searchCollection(append=false){
-  lastSearch=$('#garmentSearch').value.trim();
-  const term=normalize(lastSearch);
-  const grid=$('#range-grid'),kind=grid.dataset.kind;
-  if(!append)grid.innerHTML='';
-  const types=kind==='all'?range:[kind];
-  const list=breeds.filter(b=>[b.name,b.aliases,pet(b.slug)+'s'].some(s=>normalize(s).includes(term))).sort((a,b)=>a.name.localeCompare(b.name));
-  const count=list.length*types.length;
-  let html='';
-  const end=Math.min(grid.children.length+28,count);
-  for(let i=grid.children.length;i<end;i++){
-    const t=types[i%types.length],b=list[(Math.floor(i/types.length)+i%types.length)%list.length];
-    html+=card(t,b.slug,['polo','beanie'].includes(t)?'navy':'natural');
-  }
-  grid.insertAdjacentHTML('beforeend',html);
-  $('#more-items').hidden=end>=count;
-  $('#stockCount').textContent=count?'Proposed prices before tax':'No designs yet. Request your pet below.';
 }
 function browse(group='breeds'){
   return `<section class="browse wrap" data-group="${group}">
-    ${title('The breed library',group==='cats'?'The <em>cats.</em>':group==='dogs'?'The <em>dogs.</em>':'Find your <em>breed.</em>')}
-    <nav class="catalog-tabs" aria-label="Species">${[['breeds','All pets'],['dogs','Dogs'],['cats','Cats']].map(([k,l])=>`<a href="#${k}" aria-current="${group===k?'page':'false'}">${l}</a>`).join('')}</nav>
+    ${title(group==='cats'?'The <em>cats.</em>':group==='dogs'?'The <em>dogs.</em>':'Find your <em>breed.</em>')}
+    <nav class="catalog-tabs" aria-label="Species">${[['breeds','All'],['dogs','Dogs'],['cats','Cats']].map(([k,l])=>`<a href="#${k}" aria-current="${group===k?'page':'false'}">${l}</a>`).join('')}</nav>
     <label class="searchbox">${icon('magnify')}<input id="search" autocomplete="off" type="search" aria-label="Search breeds" placeholder="${group==='cats'?'Try Siamese, tabby or tortie':'Search by breed or nickname'}" maxlength="70"></label>
-    <p id="results" class="fine centered" role="status"></p>
+    <p id="results" class="centered" role="status"></p>
     <div id="patterns"></div><div class="library" id="illustrated"></div>
     <div id="future"></div>
     <div class="request-row">Can’t find your breed or mix? ${link('request','Request a breed')}</div>
@@ -202,217 +212,193 @@ function browse(group='breeds'){
 }
 function filter(){
   lastSearch=$('#search').value.trim();
-  const key=normalize(lastSearch);
-  const group=$('[data-group]').dataset.group;
-  const matches=breeds.filter(b=>(group==='breeds'||pet(b.slug).toLowerCase()+'s'===group)&&(!lastSearch || (key && [b.name,b.aliases,pet(b.slug)+'s'].some(s=>normalize(s).includes(key)))));
+  const key=normalize(lastSearch), group=$('[data-group]').dataset.group;
+  const hit=s=>!lastSearch||(key&&normalize(s).includes(key));
+  const matches=breeds.filter(b=>(group==='breeds'||pet(b.slug).toLowerCase()+'s'===group)&&[b.name,b.aliases,pet(b.slug)+'s'].some(hit));
   const regular=matches.filter(b=>!b.pattern),patterns=matches.filter(b=>b.pattern);
   $('#illustrated').innerHTML=regular.map(breedTile).join('');
-  $('#patterns').innerHTML=patterns.length?`<h2>Cat coat patterns</h2><div class="library">${patterns.map(breedTile).join('')}</div>${regular.length?'<h2>Breed illustrations</h2>':''}`:'';
-  const future=group==='cats'?[]:pending.filter(n=>!lastSearch||(key&&normalize(n+' '+(nickname[n]||'')).includes(key)));
   $('#illustrated').hidden=!regular.length;
-  $('#future').innerHTML=future.length?`<h2>Request only</h2><p>These emblems haven’t been drawn yet. Requests are closed during the preview.</p><div class="pending">${future.map(n=>link('request/'+pending.indexOf(n),n)).join('')}</div>`:'';
-  $('#results').textContent=matches.length+future.length?'':'No match yet. You can preview a request for any breed or mix.';
+  $('#patterns').innerHTML=patterns.length?`<h2>Cat coat patterns</h2><div class="library">${patterns.map(breedTile).join('')}</div>${regular.length?'<h2>Breeds</h2>':''}`:'';
+  const future=group==='cats'?[]:pending.filter(n=>hit(n+' '+(nickname[n]||'')));
+  $('#future').innerHTML=future.length?`<h2>Still to draw</h2><p>These breeds are on our list but don’t have an emblem yet.</p><div class="pending">${future.map(n=>link('request/'+encodeURIComponent(n),n)).join('')}</div>`:'';
+  $('#results').textContent=matches.length+future.length?'':'We haven’t drawn that one yet. You can request it below.';
 }
 
-function breedPage(b){
-  return `<section class="breed-page wrap">
-    ${back('breeds','All breeds')}
-    <div class="group-head">${photo('img/'+b.slug+'.png','',b.slug,false)}<h1>${b.name}</h1>
-    <p>${b.pattern?'Cat coat pattern · ':''}Choose a style to see your emblem up close.</p>${link('lookbook/'+b.slug,'Match one coat across the whole collection')}</div>
-    <div class="product-grid full-range">${range.map(t=>card(t,b.slug,t==='polo'?'navy':'natural')).join('')}</div>
-  </section>`;
-}
 const faq=[
-  ['Can I order now?', 'Not yet. These designs are concepts. Prices are proposals. All images are mockups and the bag is for preview only.'],
-  ['Can I request a mix or an uncommon breed?', 'Yes, that’s the idea behind the <a href="#request">breed request</a>. A new emblem would add $99 to the item price. It would join the shared collection rather than be a one-off portrait. Requests are closed during this preview.'],
-  ['When would my order arrive?', 'The estimate for existing designs is 7–16 business days in the U.S., including production and delivery. New artwork would take extra time. This is a planning estimate, not a guaranteed arrival date.'],
-  ['Will the finished stitches match the preview?', 'These are digital illustrations and garment mockups. Thread colors, scale, placement and fine details may change when we test physical samples.'],
-  ['How do I choose a size?', 'The cap has one adjustable size. The polo preview runs from S to 2XL. We’ll confirm measurements and fit before taking orders.'],
-  ['How would returns work?', 'Return windows, exchanges and terms for new artwork are not final. We’ll post the policy before checkout opens. See <a href="#shipping">shipping and returns</a>.']
+  ['Can I order now?','Not yet. You can try any breed on any piece now, and copy a link to a design you like.'],
+  ['What if my breed isn’t here?',`Tell us through a <a href="#request">breed request</a>. We draw the most requested breeds first, and each new emblem joins the library for everyone.`],
+  ['Can I add my pet’s name or a second pet?',`Yes. Open any piece to add a name of up to ${NAME_MAX} characters, or put two pets side by side. Names and pairs may change once we’ve stitched samples.`],
+  ['Will the finished piece look like the picture?','The pictures are digital mockups. Thread colors, size and fine details may change when we stitch real samples.'],
+  ['What will it cost?','We’ll post prices when the shop opens, after we’ve approved samples.'],
+  ['What sizes will you have?','The cap is planned as one adjustable size. We’ll post measurements for the crewneck and hoodie before the shop opens.'],
+  ['How would shipping and returns work?','See <a href="#shipping">shipping and returns</a> for what’s planned.']
 ];
-const faqRows=rows => rows.map(([q,a])=>`<details name="answers"><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('');
+const faqRows=rows=>rows.map(([q,a])=>`<details name="answers"><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('');
 
-function editorial(route){
-  if(route==='faq')return `<section class="reading">${title('Help','Frequently asked <em>questions.</em>')}${faqRows(faq)}</section>`;
-  if(route==='shipping')return `<section class="reading">${title('Help','Shipping &amp; <em>returns.</em>')}
-    <h2>U.S. delivery</h2><p>Our proposed offer includes free standard U.S. shipping on orders of $40 or more before tax. Rates for smaller orders will be confirmed before checkout opens.</p>
-    <p>Allow an estimated 7–16 business days for production and delivery of existing designs. New artwork would require additional time, to be confirmed before ordering.</p>
-    <h2>Returns &amp; exchanges</h2><p>We haven’t finalized the return window or exchange terms for garments and commissioned artwork. The full policy will be available before we accept orders.</p>
-    ${link('faq','More questions')}</section>`;
+function editorial(route,arg){
+  if(route==='faq')return `<section class="reading">${title('Good to <em>know.</em>')}${faqRows(faq)}</section>`;
+  if(route==='notify')return `<section class="reading">${title('Be there on <em>day one.</em>',signupOn?'We’ll email you when the shop opens.':'')}${signup()}</section>`;
+  if(route==='shipping')return `<section class="reading">${title('Shipping &amp; <em>returns.</em>')}
+    <p>We’re not taking orders yet. This is what we’re planning, and we’ll confirm it before the shop opens.</p>
+    <h2>Shipping</h2><p>Free standard U.S. shipping on orders of $40 or more before tax. Each piece is made after you order it, so we estimate 7 to 16 business days to make and deliver.</p>
+    <h2>Returns</h2><p>We’ll post the full return and exchange policy before we take a single order.</p></section>`;
+  if(route==='privacy')return `<section class="reading">${title('Privacy')}
+    <p>This site doesn’t use cookies, ads or visitor tracking. The designs you try stay in your browser and in the page address.</p>
+    <p>The site is hosted on GitHub Pages, which may log visitors’ IP addresses for security.</p>
+    ${signupOn?'<h2>If you join the email list</h2><p>We keep the email address and breed you give us with our email service, and use them only to write to you about Coat &amp; Kind. Every email has an unsubscribe link. We don’t sell or share your address.</p>':'<p>We don’t collect email addresses yet. We’ll update this page before we do.</p>'}</section>`;
   if(route==='story')return `<section class="feature story">
-    <div class="scene">${photo('img/polo-life.webp','Golden Retriever polo concept in a casual setting','',false)}</div>
-    <div class="feature-copy"><div class="label">Our story</div>
-      <h1>A familiar <em>silhouette.</em></h1>
+    <div class="scene story-emblems" aria-hidden="true">${['corgi-0','cat-mainecoon-0','dachshund-0','basset-0','cat-siamese-0','frenchie-0','borzoi-0','cat-tuxedo-0','shiba-0'].map(s=>`<img src="img/coats/${s}.webp" alt="">`).join('')}</div>
+    <div class="feature-copy">
+      <h1>You’d know them <em>anywhere.</em></h1>
       <p>You know your pet from across the room. It’s the sweep of a tail, the angle of an ear, the way those long legs fold.</p>
-      <p>Coat & Kind began with a question: what if the little logo on a favorite shirt were the pet you’d recognize anywhere?</p>
-      <p>We started with a washed cap and a piqué polo. Now you can choose the coat that looks most like your pet and see it across the wardrobe. All designs are still mockups.</p>
-      ${link('breeds','Explore the drawings')}
+      <p>Coat &amp; Kind began with a question: what if the little logo on your favorite sweatshirt were the animal you’d recognize anywhere?</p>
+      <p>So we’re drawing them, breed by breed and coat by coat. There are ${breeds.length} so far.</p>
+      ${link('breeds','See the drawings')}
     </div>
   </section>`;
-  return `<section class="reading request">${back('breeds','All breeds')}${title('The breed library','Request a <em>breed.</em>')}
-    <p>Missing your breed or mix? A new drawing would become part of our shared collection. It’s a breed emblem, not a portrait of one pet.</p>
-    <div class="request-price"><div>New artwork <strong>+$99</strong></div><div>With a washed cap <span>$143</span></div><div>With a piqué polo <span>$167</span></div></div>
-    <p class="fine">One item with new art, including U.S. delivery before tax. Design time would be confirmed separately.</p>
-    <fieldset disabled><label>Breed or mix<input id="request-name" placeholder="Breed name"></label><label>Email address<input type="email" placeholder="Your email"></label><button class="cta">Requests closed for preview</button></fieldset>
-    <p class="fine">No requests are being sent. We don’t collect your information.</p>
+  return `<section class="reading request">${back('breeds','All breeds')}${title('Request a <em>breed.</em>')}
+    <p>Tell us which breed or mix to draw next. We start with the ones people ask for most, and every new emblem joins the library for everyone.</p>
+    ${signup('request',arg||(lastSearch&&!breeds.some(b=>normalize(b.name)===normalize(lastSearch))?lastSearch:''))}
   </section>`;
 }
 
-function detail(type){
-  const p=product[type],b=breedBy(chosen);
+// ---------- Design page ----------
+function detail(){
+  const d=design,p=product[d.type];
+  const choice=(name,opts,current)=>`<div class="segmented" role="group" aria-label="${name}">${opts.map(([v,l])=>`<button data-set="${name}" data-value="${v}" aria-pressed="${String(current)===String(v)}">${l}</button>`).join('')}</div>`;
   return `<section class="detail wrap">
-    ${back('breed/'+chosen,b.name+' collection')}
+    <a class="back" id="back" href="#breed/${d.slug}">${icon('arrow')} <span>${breedBy(d.slug).name}</span></a>
     <div class="detail-grid">
       <div class="media">
-        <div class="frame ${type}"></div>
-        <div class="views" role="group" aria-label="Image view">${(p.concept?['Front','Emblem']:['Front','Close-up','On model']).map((name,i)=>`<button data-view="${i}" aria-pressed="${view===i}">${name}</button>`).join('')}</div>
+        <div class="frame"></div>
+        <div class="views" role="group" aria-label="Picture">${[['front','Front'],['close','Close-up'],...(d.type==='cap'?[['worn','Worn']]:[])].map(([v,l])=>`<button data-view="${v}" aria-pressed="${view===v}">${l}</button>`).join('')}</div>
         <p class="fine centered" id="image-note"></p>
       </div>
       <div class="choices">
-        <div class="label">${p.concept?'Design concept · Proposed price':'Pilot · Proposed price'}</div>
-        <div class="name-price"><h1>${p.title}</h1><span>$${p.price}</span></div>
+        <h1>${p.title}</h1>
         <p>${p.copy}</p>
-        <div class="pick"><label for="emblem">Breed</label>${link('request','Request a breed')}</div>
-        <div class="select-wrap"><select id="emblem">${menuOptions(chosen)}</select>${icon('down')}</div>
-        <div id="mini"></div>
-        <div class="pick" id="pet-label">${pet(chosen)} color</div><span id="tone-name"></span>
-        <div id="dog-options">${picker(chosen,activeCoat)}</div>
-        <small>Illustrative colors only. Fabric and thread shades may vary.</small>
-        <div class="pick">${type==='sticker'?'Border':'Product'} color: <span data-color-label>${colorName(type,activeColor)}</span></div>
-        ${swatches(type,activeColor)}
-        ${p.concept?'':'<div class="pick">Size'+(type==='cap'?': <span>'+p.fit+'</span>':'')+'</div>'}
-        ${type==='polo'?`<div class="sizes" role="group" aria-label="Polo size">${sizes.map(s=>`<button data-size="${s}" aria-pressed="${activeSize===s}">${s}</button>`).join('')}</div><div role="alert" id="size-error"></div>`:''}
-        <button class="cta add" data-add>Add to preview bag ${icon('arrow')}</button>
-        ${p.concept?`<p class="fine">Mockup only. Specifications and delivery are unconfirmed. No orders or payments.</p>${link('catalog/'+type,'View all breeds for this style')}`:`
-        <p class="fine">U.S. delivery included · Est. 7–16 business days<br>Before tax. No checkout or payments.</p>
-        ${faqRows([['Size & fit',type==='polo'?faq[4][1]:'One adjustable size. Final measurements will follow sample testing.'],['Shipping & returns','Standard U.S. delivery is included. Return terms are pending. <a href="#shipping">View details</a>.']])}
-        `}
+        ${choice('type',range.map(t=>[t,{cap:'Cap',crew:'Crewneck',hoodie:'Hoodie'}[t]]),d.type)}
+        <div class="pick"><h2>Color</h2><span data-color-label>${colorName(d.type,d.col)}</span></div>
+        ${swatches(d.type,d.col)}
+        <div class="pick"><label for="emblem">Your pet</label>${link('request','Request a breed')}</div>
+        <div class="select-wrap"><select id="emblem">${menuOptions(d.slug)}</select>${icon('down')}</div>
+        <div id="tones">${tonePicker(d.slug,d.tone,'first')}</div>
+        <div class="pick"><label for="second">Second pet</label></div>
+        <div class="select-wrap"><select id="second"><option value="">None</option>${menuOptions(d.second)}</select>${icon('down')}</div>
+        <div id="tones2">${d.second?tonePicker(d.second,d.tone2,'second'):''}</div>
+        <div class="pick"><label for="pet-name">Name</label><span id="name-left"></span></div>
+        <input class="text" id="pet-name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" placeholder="No name" value="${esc(d.name)}">
+        <div class="pair-row">
+          <div><div class="pick"><h2>Placement</h2></div>${choice('place',Object.entries(p.places).map(([k,v])=>[k,v[0]]),d.place)}</div>
+          <div><div class="pick"><h2>Pose</h2></div>${choice('flip',[['false','As drawn'],['true','Flipped']],d.flip)}</div>
+        </div>
+        <p id="summary" class="summary" aria-live="polite"></p>
+        ${signupOn?`<a class="cta wide-cta" href="#notify">Notify me when it’s ready ${icon('arrow')}</a>`:''}
+        <button class="${signupOn?'line copy':'cta wide-cta'}" id="copy">Copy a link to this design</button>
+        <p class="fine" id="copy-status" role="status">${signupOn?'':'Not for sale yet. The link brings this design back.'}</p>
       </div>
     </div>
   </section>`;
 }
-
 function showMedia(){
-  history.replaceState(null,'','#'+[currentType,chosen,activeColor,activeCoat].join('/'));
-  $('#mini').innerHTML=displayItem(currentType,chosen,activeColor,activeCoat);
-  $('#tone-name').textContent=coats[chosen][activeCoat]+' on '+colorName(currentType,activeColor).toLowerCase();
-  const b=breedBy(chosen), p=product[currentType], life=view===2;
-  const onModel=currentType==='cap'?'Natural cap':'Navy polo';
-  const label=life?onModel+' with '+b.name+' emblem on a model':(view===1?'Close-up of ':'')+colorName(currentType,activeColor)+' '+p.title.slice(4)+' with '+b.name+' emblem';
-  $('.frame').innerHTML=displayItem(currentType,chosen,life?(currentType==='cap'?'natural':'navy'):activeColor,activeCoat,view===1,life);
-  if(view===1&&p.concept)$('.frame').innerHTML=photo(artURL(chosen,activeCoat),b.name+' illustration','artwork',false);
-  $('#image-note').textContent=life?onModel+' shown on model. Styling mockup only.':view===1?'Enlarged digital mockup, not a finished stitch sample.':'Digital mockup. Color and embroidery may vary.';
-  if(p.concept)$('#image-note').textContent=view?'Original emblem artwork · Mockup only':'Digital mockup · Final placement may change';
-  $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.view===view));
+  const d=design;
+  history.replaceState(null,'',location.search+designHash(d));
+  $('.frame').innerHTML=garment(view==='worn'?{...d,col:'natural'}:d,view==='front'?'front':view);
+  $('#image-note').textContent=view==='worn'?'Concept picture on the natural cap.':view==='close'?'Digital close-up, not real stitching yet.':'Digital mockup. Colors and stitching may change.';
+  $('#summary').textContent=describe(d)+'.';
+  $('#name-left').textContent=d.name?`${NAME_MAX-d.name.length} left`:'Optional';
+  $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
 }
+const press=(selector,btn)=>$$(selector).forEach(el=>el.setAttribute('aria-pressed',el===btn));
 
-function updateCount(){
-  const count=bag.reduce((n,i)=>n+i.qty,0);
-  $('#count').textContent=count;
-  $('#count').dataset.empty=String(!count);
-  $('[data-open="bag"]').setAttribute('aria-label',`Open shopping bag, ${count} items`);
-}
-function add(){
-  if(!activeSize){
-    $('#size-error').textContent='Choose a polo size first.';
-    $('[data-size]').focus();
-    return;
-  }
-  const existing=bag.find(i=>i.type===currentType && i.slug===chosen && i.tone===activeCoat && i.color===activeColor && i.size===activeSize);
-  if(existing) existing.qty++;
-  else bag.push({type:currentType,slug:chosen,tone:activeCoat,color:activeColor,size:activeSize,qty:1});
-  updateCount();
-  openDrawer('bag');
-}
-function bagBody(){
-  if(!bag.length)return `<div class="empty"><p>Your bag is empty.</p>${link('breeds','Find your breed','cta')}</div>`;
-  return `<div class="bag-items">${bag.map(({slug,type,color,size,qty,tone},i)=>`
-    <div class="bag-row">
-      <a href="#${type}/${slug}/${color}/${tone}">${displayItem(type,slug,color,tone)}</a>
-      <div><div class="name-price"><h3>${product[type].title}</h3><span>$${qty*product[type].price}</span></div>
-      <p>${breedBy(slug).name} · ${coats[slug][tone]}<br>${colorName(type,color)} · ${size}</p>
-      <div class="quantity"><button aria-label="Decrease quantity" data-q="-1" data-index="${i}" ${qty===1?'disabled':''}>${icon('minus')}</button>
-      <span>${qty}</span><button aria-label="Increase quantity" data-q="1" data-index="${i}">${icon('plus')}</button>
-      <button data-q="0" data-index="${i}" class="remove">Remove</button></div>
-      </div>
-    </div>`).join('')}</div>
-    <div class="bag-total"><div class="name-price"><h3>Subtotal</h3><span aria-live="polite">$${bag.reduce((n,i)=>n+product[i.type].price*i.qty,0)}</span></div>
-    <p>Proposed prices · Before tax · Free standard U.S. shipping on $40+<br>Concept availability and timing unconfirmed</p>
-    <button class="cta" disabled>Checkout unavailable</button>
-    <p class="fine">Preview only. Refreshing clears your bag.</p>
-    <button class="line" data-dismiss>Continue browsing</button></div>`;
-}
-function openDrawer(mode){
-  const isBag=mode==='bag';
-  drawer.innerHTML=`<div class="tray-head"><h2 id="drawer-title">${isBag?'Preview bag':'Coat & Kind'}</h2><button aria-label="Close" class="icon-button" data-dismiss autofocus>${icon('close')}</button></div>
-    ${isBag?bagBody():`<nav class="mobile-nav" aria-label="Menu">${[['cats','Cats'],['dogs','Dogs'],['breeds','Find your breed'],['lookbook','Lookbook'],['catalog','Shop all'],['request','Request a breed'],['story','Our story'],['faq','FAQ'],['shipping','Shipping & returns']].map(([href,l])=>link(href,l,'nav-option')).join('')}</nav>`}`;
-  if(!drawer.open) drawer.showModal();
-}
-
+// ---------- Routing ----------
 function render(){
   if(drawer.open)drawer.close();
-  const [route,slug,color,tone]=location.hash.slice(1).split('/');
-  const b=breedBy(slug);
-  let page='';
+  const [path,query='']=location.hash.slice(1).split('?');
+  const [route,...parts]=path.split('/');
+  const [slug,second]=parts;
+  let page;
   if(route==='breeds'||route==='search')page=browse();
-  else if(['cats','dogs'].includes(route))page=browse(route);
-  
-  else if(route==='catalog')page=catalog(slug);
-  else if(route==='lookbook')page=lookbook(slug,['1','2'].includes(color)?+color:0);
-  else if(route==='breed')page=breedPage(b);
+  else if(route==='cats'||route==='dogs')page=browse(route);
   else if(range.includes(route)){
-    chosen=b.slug;
-    currentType=route;
-    activeColor=Object.hasOwn(dyes,color)?color:'natural';
-    activeCoat=['1','2'].includes(tone)?+tone:0;
-    activeSize=product[route].concept?'Concept':route==='cap'?'One size':'';
-    view=0;
-    page=detail(route);
-  }else if(['faq','shipping','story','request'].includes(route))page=editorial(route);
+    design=readDesign(route,parts,query);
+    view='front';
+    page=detail();
+  }
+  else if(route==='breed')page=collection(breedBy(slug).slug,+(['1','2'].includes(second)&&second));
+  // Links from the first version of the site: the lookbook, the catalog and the pieces we dropped.
+  else if(['shop','lookbook','catalog','polo','beanie','socks','zip','tee','tote','pants','bandana','set','mug','sticker'].includes(route))page=collection();
+  else if(['faq','shipping','story','request','privacy','notify'].includes(route)){
+    let arg='';try{arg=decodeURIComponent(slug||'').slice(0,80);}catch{}
+    page=editorial(route,arg);
+  }
   else page=home();
   main.innerHTML=page;
-  document.title='Coat & Kind | '+($('.hero')?'Embroidered caps & polos':$('h1').textContent);
-  if($('#search')){ filter(); }
-  if($('#garmentSearch'))searchCollection();
+  document.title=$('.hero')?'Coat & Kind | Embroidered dog and cat breed apparel':$('h1').textContent.replace(/\.$/,'')+' | Coat & Kind';
+  if($('#search'))filter();
   if($('.frame'))showMedia();
-  if($('#request-name') && lastSearch && !breeds.some(b=>normalize(b.name)===normalize(lastSearch)))$('#request-name').value=lastSearch;
-  if(route==='request'&&/^\d+$/.test(slug)&&pending[slug])$('#request-name').value=pending[slug];
   window.scrollTo(0,0);
   if(route==='search')$('#search').focus({preventScroll:true});
-  else if(route)main.focus({preventScroll:true});
-  if('IntersectionObserver' in window&&!reduced.matches){
-    const observer=new IntersectionObserver(entries=>entries.forEach(({isIntersecting,target})=>{
-      if(isIntersecting){target.classList.add('enter');observer.unobserve(target);}
-    }));
-    $$('.scene,.product-card').forEach(el=>observer.observe(el));
+  else if(route&&route!=='home')main.focus({preventScroll:true});
+}
+function openMenu(){
+  const items=[['shop','The collection'],['dogs','Dogs'],['cats','Cats'],['request','Request a breed'],['story','Our story'],['faq','Questions'],['shipping','Shipping &amp; returns']];
+  if(signupOn)items.unshift(['notify','Notify me']);
+  drawer.innerHTML=`<div class="tray-head"><h2 id="drawer-title">Coat &amp; Kind</h2><button aria-label="Close" class="icon-button" data-dismiss autofocus>${icon('close')}</button></div>
+    <nav class="mobile-nav" aria-label="Menu">${items.map(([href,l])=>link(href,l,'nav-option')).join('')}</nav>`;
+  if(!drawer.open)drawer.showModal();
+}
+function updateCard(holder){
+  const type=holder.dataset.type,slug=holder.dataset.slug,tone=+holder.dataset.selected;
+  const d={...blank,type,slug,tone,col:$('[data-color][aria-pressed=true]',holder).dataset.color};
+  $('a',holder).href=designHash(d);
+  $('.sample',holder).outerHTML=garment(d);
+  $('[data-coat-label]',holder).textContent=coats[slug][tone].toLowerCase();
+  $$('[data-coat]',holder).forEach(el=>el.setAttribute('aria-pressed',+el.dataset.coat===tone));
+}
+async function submitSignup(form){
+  const status=$('.form-status',form),email=form.elements.email,breed=form.elements.breed,button=$('button',form);
+  const say=(text,bad)=>{status.textContent=text;status.classList.toggle('bad',Boolean(bad));};
+  for(const field of [email,breed])field.removeAttribute('aria-invalid');
+  const wrong=[email,breed].find(f=>!f.checkValidity());
+  if(wrong){
+    wrong.setAttribute('aria-invalid','true');wrong.focus();
+    say(wrong===email?'Enter an email address, like name@example.com.':'Tell us which breed or mix to draw.',true);
+    return;
+  }
+  if(testing){say('Test mode: this form works, but nothing was sent.');return;}
+  const data=new FormData();
+  data.set('fields[email]',email.value.trim());
+  if(site.signup.breedField&&breed.value.trim())data.set(site.signup.breedField,breed.value.trim());
+  data.set('ml-submit','1');data.set('anticsrf','true');
+  button.disabled=true;say('Sending…');
+  try{
+    const reply=await fetch(site.signup.action,{method:'POST',body:data});
+    const result=await reply.json();
+    // Only say it worked when the email service says so.
+    if(!reply.ok||result.success!==true)throw new Error('refused');
+    form.innerHTML='<p class="form-done" tabindex="-1">You’re on the list. Watch for an email from us.</p>';
+    $('.form-done',form).focus();
+  }catch{
+    say('That didn’t go through, so you’re not on the list yet. Please try again.',true);
+    button.disabled=false;
   }
 }
-function chooseCoat(holder,tone){
-  holder.dataset.selected=String(tone);
-  $('[data-coat-label]',holder).textContent=coats[holder.dataset.slug][tone];
-  $$('[data-coat]',holder).forEach(el=>el.setAttribute('aria-pressed',+el.dataset.coat===tone));
-  chooseColor($('[data-color][aria-pressed=true]',holder));
-}
-function chooseColor(btn){
-  const holder=btn.closest('.product-card,.choices');
-  const col=btn.dataset.color;
-  const type=holder.dataset.type||currentType;
-  $$('[data-color]',holder).forEach(el=>el.setAttribute('aria-pressed',el===btn));
-  $('[data-color-label]',holder).textContent=colorName(type,col);
-  if(holder.matches('.product-card')){
-    const slug=holder.dataset.slug;
-    const tone=+holder.dataset.selected;
-    $('a',holder).href=`#${type}/${slug}/${col}/${tone}`;
-    $('.still',holder).firstElementChild.outerHTML=displayItem(type,slug,col,tone);
-  }else{
-    activeColor=col;
-    if(view===2||product[type].concept)view=0;
+
+document.addEventListener('submit',event=>{
+  if(event.target.matches('.signup-form')){event.preventDefault();submitSignup(event.target);}
+});
+document.addEventListener('input',event=>{
+  if(event.target.matches('#search'))filter();
+  if(event.target.matches('#pet-name')&&!event.isComposing){
+    const clean=cleanName(event.target.value);
+    if(clean!==event.target.value)event.target.value=clean;
+    design.name=clean;
     showMedia();
   }
-}
-document.addEventListener('input',event=>{
-  if(event.target.matches('#garmentSearch'))searchCollection();
-  if(event.target.matches('#search'))filter();
+});
+document.addEventListener('compositionend',event=>{
+  if(event.target.matches('#pet-name'))event.target.dispatchEvent(new Event('input',{bubbles:true}));
 });
 document.addEventListener('keydown',event=>{
   if(event.target.matches('#search')&&event.key==='Enter'){
@@ -421,64 +407,76 @@ document.addEventListener('keydown',event=>{
   }
 });
 document.addEventListener('change',event=>{
-  if(event.target.matches('#wardrobe'))location.hash='lookbook/'+event.target.value;
-  if(event.target.matches('#emblem')){
-    chosen=event.target.value;
-    $('#pet-label').textContent=pet(chosen)+' color';
-    activeCoat=0;
-    $('#dog-options').innerHTML=picker(chosen,0);
-    const a=$('.detail .back');
-    a.href='#breed/'+chosen;
-    a.innerHTML=icon('arrow')+' '+breedBy(chosen).name+' collection';
+  const el=event.target;
+  if(el.matches('#wardrobe'))location.hash=el.value?'breed/'+el.value:'shop';
+  if(el.matches('#emblem')){
+    design.slug=el.value;design.tone=0;
+    $('#tones').innerHTML=tonePicker(design.slug,0,'first');
+    $('#back').href='#breed/'+design.slug;
+    $('#back span').textContent=breedBy(design.slug).name;
+    showMedia();
+  }
+  if(el.matches('#second')){
+    design.second=el.value;design.tone2=0;
+    $('#tones2').innerHTML=el.value?tonePicker(el.value,0,'second'):'';
     showMedia();
   }
 });
 document.addEventListener('click',event=>{
-  if(event.target===drawer && event.clientX<drawer.getBoundingClientRect().left){drawer.close();return;}
+  if(event.target===drawer&&event.clientX>drawer.getBoundingClientRect().right){drawer.close();return;}
   const a=event.target.closest('a');
   if(a){
     if(drawer.open)drawer.close();
     if(a.hash==='#main'){event.preventDefault();main.focus();return;}
-    if(a.hash===location.hash){event.preventDefault();render();}
+    if(a.hash&&a.hash===location.hash){event.preventDefault();render();}
     return;
   }
   const btn=event.target.closest('button');
   if(!btn||btn.disabled)return;
   const d=btn.dataset;
-  if(btn.id==='more-items')searchCollection(true);
-  else if(d.open)openDrawer(d.open);
+  if('open' in d)openMenu();
   else if('dismiss' in d)drawer.close();
-  else if('add' in d)add();
-  else if(d.color)chooseColor(btn);
-  else if(d.coat!==undefined)chooseCoat(btn.closest('article'),+d.coat);
-  else if(d.tone!==undefined){
-    if($('#wardrobe')){
-      $$('.editorial-grid article').forEach(el=>chooseCoat(el,+d.tone));
-      history.replaceState(null,'','#lookbook/'+$('#wardrobe').value+'/'+d.tone);
-    }else{
-      activeCoat=+d.tone;
+  else if(d.color){
+    const holder=btn.closest('.product-card,.choices');
+    $$('[data-color]',holder).forEach(el=>el.setAttribute('aria-pressed',el===btn));
+    if(holder.matches('.product-card'))updateCard(holder);
+    else{
+      design.col=d.color;
+      $('[data-color-label]').textContent=colorName(design.type,design.col);
+      if(view==='worn')view='front';
       showMedia();
     }
-    $$('[data-tone]').forEach(el=>el.setAttribute('aria-pressed',el===btn));
   }
-  else if(d.size){
-    activeSize=d.size;
-    $$('[data-size]').forEach(el=>el.setAttribute('aria-pressed',el===btn));
-    $('#size-error').textContent='';
-  }else if(d.view){
-    view=+d.view;showMedia();
-  }else if(d.shift){
-    const strip=$('.strip',btn.closest('.rail')), move=+d.shift, end=strip.scrollWidth-strip.clientWidth;
+  else if(d.coat!==undefined){const holder=btn.closest('article');holder.dataset.selected=d.coat;updateCard(holder);}
+  else if(d.tone!==undefined){
+    press(`[data-which="${d.which}"]`,btn);
+    if(d.which==='all'){
+      $$('.product-card').forEach(el=>{el.dataset.selected=d.tone;updateCard(el);});
+      history.replaceState(null,'',`${location.search}#breed/${$('#wardrobe').value}/${d.tone}`);
+    }else{
+      design[d.which==='second'?'tone2':'tone']=+d.tone;
+      showMedia();
+    }
+  }
+  else if(d.set==='type'){
+    design={...design,type:d.value,place:Object.keys(product[d.value].places)[design.place==='center'||design.place==='side'?1:0]};
+    location.hash=designHash(design);
+  }
+  else if(d.set){
+    design[d.set]=d.set==='flip'?d.value==='true':d.value;
+    press(`[data-set="${d.set}"]`,btn);
+    showMedia();
+  }
+  else if(d.view){view=d.view;showMedia();}
+  else if(btn.id==='copy'){
+    const url=location.href,status=$('#copy-status');
+    (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{status.textContent='Link copied.';},()=>{status.textContent='Couldn’t copy. The page address is the link to this design.';});
+  }
+  else if(d.shift){
+    const strip=$('.strip',btn.closest('.rail')),move=+d.shift,end=strip.scrollWidth-strip.clientWidth;
     const step=strip.firstElementChild.getBoundingClientRect().width;
     const next=move>0&&strip.scrollLeft>=end-1?0:move<0&&strip.scrollLeft<1?end:strip.scrollLeft+move*Math.max(1,Math.floor(strip.clientWidth/step))*step;
     strip.scrollTo({left:next,behavior:reduced.matches?'instant':'smooth'});
-  }else if(d.q){
-    if(+d.q===0)bag.splice(+d.index,1);
-    else bag[+d.index].qty+=+d.q;
-    updateCount();
-    openDrawer('bag');
-    const target=$(`[data-index="${d.index}"][data-q="${d.q}"]:not(:disabled)`,drawer)||$('[data-dismiss]',drawer);
-    target.focus({preventScroll:true});
   }
 });
 window.addEventListener('hashchange',render);
