@@ -3,8 +3,8 @@
 ## Connect the domain
 Do these in order. Don't start until the domain is bought: once the domain is set, the github.io address may send visitors to it.
 
-1. Run `tools/switch-domain.sh coatandkind.com`, then commit and publish to `main`. This adds the `CNAME` file, updates the share links and lets search engines in.
-2. In the repository, open Settings > Pages and check that the custom domain reads `coatandkind.com`.
+1. Run `tools/switch-domain.sh coatandtail.com`, then commit and publish to `main`. This adds the `CNAME` file, updates the share links and lets search engines in.
+2. In the repository, open Settings > Pages and check that the custom domain reads `coatandtail.com`.
 3. At the domain registrar, remove any parking records on `@` and `www`, then add:
 
    | Type | Host | Value |
