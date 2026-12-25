@@ -1,7 +1,7 @@
 # Going live
 
 ## Connect the domain
-Do these in order. Don't start until the domain is bought: once the domain is set, the github.io address may send visitors to it.
+Step 1 was done on 2026-12-25. Until the DNS records in step 3 are in place, the github.io address sends visitors to a domain that doesn't work yet.
 
 1. Run `tools/switch-domain.sh coatandtail.com`, then commit and publish to `main`. This adds the `CNAME` file, updates the share links and lets search engines in.
 2. In the repository, open Settings > Pages and check that the custom domain reads `coatandtail.com`.
