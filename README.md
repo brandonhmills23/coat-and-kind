@@ -1,4 +1,4 @@
-# Coat & Kind
+# Coat & Tail
 
 One wardrobe. Every breed.
 

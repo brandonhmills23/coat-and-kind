@@ -143,7 +143,7 @@ function signup(kind='notify',breed=''){
     <datalist id="breed-names">${breeds.map(b=>`<option value="${b.name}">`).join('')}</datalist>
     <button class="cta" type="submit">${ask?'Send my request':'Notify me'}</button>
     <p class="form-status" role="status"></p>
-    <p class="fine">We’ll only write about Coat &amp; Kind. Unsubscribe any time. <a href="#privacy">Privacy</a></p>
+    <p class="fine">We’ll only write about Coat &amp; Tail. Unsubscribe any time. <a href="#privacy">Privacy</a></p>
   </form>`;
 }
 
@@ -245,13 +245,13 @@ function editorial(route,arg){
   if(route==='privacy')return `<section class="reading">${title('Privacy')}
     <p>This site doesn’t use cookies, ads or visitor tracking. The designs you try stay in your browser and in the page address.</p>
     <p>The site is hosted on GitHub Pages, which may log visitors’ IP addresses for security.</p>
-    ${signupOn?'<h2>If you join the email list</h2><p>We keep the email address and breed you give us with our email service, and use them only to write to you about Coat &amp; Kind. Every email has an unsubscribe link. We don’t sell or share your address.</p>':'<p>We don’t collect email addresses yet. We’ll update this page before we do.</p>'}</section>`;
+    ${signupOn?'<h2>If you join the email list</h2><p>We keep the email address and breed you give us with our email service, and use them only to write to you about Coat &amp; Tail. Every email has an unsubscribe link. We don’t sell or share your address.</p>':'<p>We don’t collect email addresses yet. We’ll update this page before we do.</p>'}</section>`;
   if(route==='story')return `<section class="feature story">
     <div class="scene story-emblems" aria-hidden="true">${['corgi-0','cat-mainecoon-0','dachshund-0','basset-0','cat-siamese-0','frenchie-0','borzoi-0','cat-tuxedo-0','shiba-0'].map(s=>`<img src="img/coats/${s}.webp" alt="">`).join('')}</div>
     <div class="feature-copy">
       <h1>You’d know them <em>anywhere.</em></h1>
       <p>You know your pet from across the room. It’s the sweep of a tail, the angle of an ear, the way those long legs fold.</p>
-      <p>Coat &amp; Kind began with a question: what if the little logo on your favorite sweatshirt were the animal you’d recognize anywhere?</p>
+      <p>Coat &amp; Tail began with a question: what if the little logo on your favorite sweatshirt were the animal you’d recognize anywhere?</p>
       <p>So we’re drawing them, breed by breed and coat by coat. There are ${breeds.length} so far.</p>
       ${link('breeds','See the drawings')}
     </div>
@@ -334,7 +334,7 @@ function render(){
   }
   else page=home();
   main.innerHTML=page;
-  document.title=$('.hero')?'Coat & Kind | Embroidered dog and cat breed apparel':$('h1').textContent.replace(/\.$/,'')+' | Coat & Kind';
+  document.title=$('.hero')?'Coat & Tail | Embroidered dog and cat breed apparel':$('h1').textContent.replace(/\.$/,'')+' | Coat & Tail';
   if($('#search'))filter();
   if($('.frame'))showMedia();
   window.scrollTo(0,0);
@@ -344,7 +344,7 @@ function render(){
 function openMenu(){
   const items=[['shop','The collection'],['dogs','Dogs'],['cats','Cats'],['request','Request a breed'],['story','Our story'],['faq','Questions'],['shipping','Shipping &amp; returns']];
   if(signupOn)items.unshift(['notify','Notify me']);
-  drawer.innerHTML=`<div class="tray-head"><h2 id="drawer-title">Coat &amp; Kind</h2><button aria-label="Close" class="icon-button" data-dismiss autofocus>${icon('close')}</button></div>
+  drawer.innerHTML=`<div class="tray-head"><h2 id="drawer-title">Coat &amp; Tail</h2><button aria-label="Close" class="icon-button" data-dismiss autofocus>${icon('close')}</button></div>
     <nav class="mobile-nav" aria-label="Menu">${items.map(([href,l])=>link(href,l,'nav-option')).join('')}</nav>`;
   if(!drawer.open)drawer.showModal();
 }
