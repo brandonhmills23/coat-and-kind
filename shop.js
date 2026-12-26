@@ -109,7 +109,9 @@ const artURL = (slug,tone,large)=>`img/coats/${large?'':'small/'}${slug}-${tone}
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226f`,'','',lazy);
+// Phones get smaller files from img/phone (made by tools/build-phone-pictures.py).
+const sized = (phone,img)=>`<picture><source media="(max-width:500px)" srcset="${phone}">${img}</picture>`;
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226g`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -148,9 +150,9 @@ function describe(d){
 }
 
 // Draws the emblem, second pet and name on the product picture.
-function garment(d,mode='',inner=false){
+function garment(d,mode='',inner=false,first=false){
   const p=product[d.type], label=inner?'':`role="img" aria-label="${esc(describe(d))}, digital mockup"`;
-  if(d.type==='set')return `<div ${label} class="sample duo ${mode}">${garment({...d,type:'cap',place:''},mode,true)}${garment({...d,type:'bandana',place:''},mode,true)}</div>`;
+  if(d.type==='set')return `<div ${label} class="sample duo ${mode}">${garment({...d,type:'cap',place:''},mode,true,first)}${garment({...d,type:'bandana',place:''},mode,true,first)}</div>`;
   const dark=isDark(d.type,d.col), close=mode==='close', worn=mode==='worn', name=d.name.trim();
   const key=Object.hasOwn(p.places,d.place)?d.place:Object.keys(p.places)[0];
   let [x,y,w]=worn?p.worn:d.col!=='natural'&&p.dark?p.dark[key]:p.places[key].slice(1);
@@ -159,12 +161,14 @@ function garment(d,mode='',inner=false){
   const socks=d.type==='socks', two=d.second&&!socks;
   const size=two?w*(p.pair||.92):w;
   const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
-  const sew=(slug,tone)=>`<img src="${artURL(slug,tone,close||worn||size>16)}" alt="">`;
+  const sew=(slug,tone)=>`<img src="${artURL(slug,tone,close||worn||size>16)}" alt="" ${!mode&&!first?'loading="lazy"':''}>`;
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
-  const first=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
+  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261226g`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
+  const fabric=mode?picture:sized(`img/phone/${file}`,first?picture.replace('<img','<img fetchpriority="high"'):picture);
+  const one=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
-    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226f`,'','fabric',!mode)}
-    ${socks?stitch(first,-10,-1.5)+stitch(other||first,10,1.5):stitch(first+other)}
+    ${d.type==='sticker'?'<div class="fabric"></div>':fabric}
+    ${socks?stitch(one,-10,-1.5)+stitch(other||one,10,1.5):stitch(one+other)}
   </div>`;
 }
 
@@ -189,11 +193,11 @@ function coatIcons(slug,tone,href){
   const list=few(coats[slug].map((_,i)=>i),tone,3);
   return `<div class="coat-icons" role="group" aria-label="${breedBy(slug).name} coat">${list.map(i=>`<button data-coat="${i}" title="${coats[slug][i]}" aria-label="${coats[slug][i]}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}</button>`).join('')}${others(coats[slug].length,list.length,href,'coats')}</div>`;
 }
-function card(type,slug,col,tone=0){
+function card(type,slug,col,tone=0,first=false){
   const d={...blank,type,slug,col,tone}, href=designHash(d);
   const list=few(['natural','navy','forest','wine'],col,4);
   return `<article class="product-card" data-type="${type}" data-slug="${slug}" data-selected="${tone}">
-    <a href="${href}"><div class="still">${garment(d)}<small>Mockup</small></div><h3>${product[type].title}</h3></a>
+    <a href="${href}"><div class="still">${garment(d,'',false,first)}<small>Mockup</small></div><h3>${product[type].title}</h3></a>
     <p class="breed-caption">${breedBy(slug).name}, <span data-coat-label aria-live="polite">${coats[slug][tone].toLowerCase()}</span></p>
     <div class="card-foot">
       ${coatIcons(slug,tone,href)}
@@ -233,7 +237,7 @@ function home(){
   </section>`;
   const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    <img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">
+    ${sized('img/phone/hero.webp?v=20261226g',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
       <p>Your dog or cat, embroidered small on caps, beanies, polos, hoodies and more. Coming soon.</p>
@@ -244,7 +248,7 @@ function home(){
   ${row('Dogs',breeds.filter(b=>pet(b.slug)==='Dog'))}
   ${row('Cats',breeds.filter(b=>pet(b.slug)==='Cat'))}
   <section class="yours">
-    <div class="yours-picture">${garment(sample,'close')}</div>
+    <div class="yours-picture">${garment(sample,'close').replaceAll('<img ','<img loading="lazy" ')}</div>
     <div class="feature-copy">
       <h2>Make it <em>yours.</em></h2>
       <p>Match their coat. Put a second pet beside the first. Add a name. Try it on any of our ${range.length} pieces, in more than 25 colors.</p>
@@ -257,7 +261,7 @@ function home(){
       <p>The stitches follow the coat. Dark tones go down first and lighter hairs cross over them, so the color shifts the way fur does. The eyes and nose are sewn last.</p>
       <p class="fine">This corgi is drawn from a plan of about 11,000 stitches. It’s a digital picture, not a photo.</p>
     </div>
-    <div class="yours-picture"><img src="img/stitches.webp" alt="Close-up drawing of an embroidered corgi on navy twill, with single threads running along the coat" width="1600" height="1250" loading="lazy"></div>
+    <div class="yours-picture">${sized('img/phone/stitches.webp?v=20261226g',`<img src="img/stitches.webp" alt="Close-up drawing of an embroidered corgi on navy twill, with single threads running along the coat" width="1600" height="1250" loading="lazy">`)}</div>
   </section>
   <section class="collection wrap">
     <div class="group-head"><h2>The <em>collection.</em></h2></div>
@@ -278,7 +282,7 @@ function collection(slug='',tone=0){
     <div class="switch-dog"><label for="wardrobe">${b?'Change breed':'See it with'}</label>
     <div class="select-wrap"><select id="wardrobe"><option value="">${b?'All breeds':'Choose your breed'}</option>${menuOptions(slug)}</select>${icon('down')}</div></div>
     ${b?`<div id="shared-tones">${tonePicker(b.slug,tone,'all')}</div>`:''}
-    <div class="product-grid">${range.map((t,i)=>card(t,b?.slug||mix[i],cols[i],b?tone:0)).join('')}</div>
+    <div class="product-grid">${range.map((t,i)=>card(t,b?.slug||mix[i],cols[i],b?tone:0,i===0)).join('')}</div>
     <div class="request-row">Can’t find your breed or mix? ${link('request','Request a breed')}</div>
   </section>`;
 }
