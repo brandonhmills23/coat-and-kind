@@ -109,7 +109,7 @@ const artURL = (slug,tone,large)=>`img/coats/${large?'':'small/'}${slug}-${tone}
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226d`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226e`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -163,7 +163,7 @@ function garment(d,mode='',inner=false){
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
   const first=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
-    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226d`,'','fabric',!mode)}
+    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226e`,'','fabric',!mode)}
     ${socks?stitch(first,-10,-1.5)+stitch(other||first,10,1.5):stitch(first+other)}
   </div>`;
 }
