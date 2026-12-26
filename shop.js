@@ -109,7 +109,7 @@ const artURL = (slug,tone,large)=>`img/coats/${large?'':'small/'}${slug}-${tone}
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226c`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226d`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -163,7 +163,7 @@ function garment(d,mode='',inner=false){
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
   const first=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
-    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226c`,'','fabric',!mode)}
+    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226d`,'','fabric',!mode)}
     ${socks?stitch(first,-10,-1.5)+stitch(other||first,10,1.5):stitch(first+other)}
   </div>`;
 }
@@ -250,6 +250,14 @@ function home(){
       <p>Match their coat. Put a second pet beside the first. Add a name. Try it on any of our ${range.length} pieces, in more than 25 colors.</p>
       <a class="cta light" href="${designHash(sample)}">Start with this one ${icon('arrow')}</a>
     </div>
+  </section>
+  <section class="yours stitches">
+    <div class="feature-copy">
+      <h2>Look <em>closer.</em></h2>
+      <p>The stitches follow the coat. Dark tones go down first and lighter hairs cross over them, so the color shifts the way fur does. The eyes and nose are sewn last.</p>
+      <p class="fine">This corgi is drawn from a plan of about 11,000 stitches. It’s a digital picture, not a photo.</p>
+    </div>
+    <div class="yours-picture"><img src="img/stitches.webp" alt="Close-up drawing of an embroidered corgi on navy twill, with single threads running along the coat" width="1600" height="1250" loading="lazy"></div>
   </section>
   <section class="collection wrap">
     <div class="group-head"><h2>The <em>collection.</em></h2></div>
