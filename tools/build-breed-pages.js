@@ -116,8 +116,8 @@ function breedPage(p){
   }).join('');
   return page({
     url:p.url,image:`/collections/share/${p.url.split('/').pop()}.jpg`,
-    title:`${p.name} Embroidered Sweatshirts & Hats | Coat & Tail`,
-    description:`A small embroidered ${p.name} emblem for sweatshirts, hats and more, in ${n>4?n+' coat colors':(n>1?n+' coat colors: ':'')+list}. Try it on now. Coming soon.`,
+    title:`${p.name} Embroidered Hats & Sweatshirts | Coat & Tail`,
+    description:`A small embroidered ${p.name} emblem for hats, beanies, polos, hoodies and more, in ${n>4?n+' coat colors':(n>1?n+' coat colors: ':'')+list}. Try it on now. Coming soon.`,
     crumbs:[[p.kind+'s',groupURL(p.kind)],[p.name,p.url]],
     main:`<section class="browse wrap breed-page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="${groupURL(p.kind)}">${p.kind}s</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
@@ -143,8 +143,8 @@ function groupPage(kind){
     :`${plain.length} cat breeds and ${patterns.length} coat patterns. If your cat is a one-off from the shelter, start with the patterns.`;
   return page({
     url:groupURL(kind),image:'/img/share.jpg',
-    title:`Embroidered ${kind} Breed Sweatshirts & Hats | Coat & Tail`,
-    description:kind==='Dog'?`Find your dog among ${plain.length} breeds, embroidered small on sweatshirts, hats and more, and matched to their coat. Coming soon.`:`Find your cat among ${plain.length} breeds and ${patterns.length} coat patterns, embroidered small on sweatshirts, hats and more. Coming soon.`,
+    title:`Embroidered ${kind} Breed Hats & Sweatshirts | Coat & Tail`,
+    description:kind==='Dog'?`Find your dog among ${plain.length} breeds, embroidered small on hats, beanies, polos, hoodies and more, and matched to their coat. Coming soon.`:`Find your cat among ${plain.length} breeds and ${patterns.length} coat patterns, embroidered small on hats, beanies, polos, hoodies and more. Coming soon.`,
     crumbs:[[kind+'s',groupURL(kind)]],
     main:`<section class="browse wrap">
     <div class="title"><h1>Embroidered <em>${k}s.</em></h1><p class="group-intro">${intro}</p></div>
