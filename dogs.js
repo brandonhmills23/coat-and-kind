@@ -63,5 +63,3 @@ const coats={"golden": ["Golden", "Cream", "Dark gold"],
   "shihtzu": ["Gold & white", "Black & white", "Silver & white"],
   "gsp": ["Liver & white", "Black & white", "Red-brown & white"],
   "canecorso": ["Gray", "Black", "Fawn"]};
-// Coats dark enough to need a pale stitched edge on navy, forest and burgundy
-const darkCoats=["cat-bombay-0", "cat-bombay-1", "cat-bombay-2", "cat-chartreux-1", "cat-havanabrown-0", "cat-havanabrown-1", "cat-korat-2", "cat-orientalshorthair-0", "cat-russianblue-1", "cat-sphynx-2", "cat-tortoiseshell-0", "cat-tortoiseshell-1", "cat-tortoiseshell-2", "chi-1", "dachshund-0", "doberman-0", "lab-1", "labradoodle-2", "pom-1", "poodle-1", "whippet-2", "xolo-0", "xolo-2"];

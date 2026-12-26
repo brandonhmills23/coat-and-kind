@@ -222,19 +222,29 @@ dialog::backdrop{background:#13190f75}
 .sample{display:block;position:relative;aspect-ratio:1;width:100%;overflow:hidden;isolation:isolate;container-type:inline-size;transform-origin:0 0}
 .sample .fabric{width:100%;height:100%;object-fit:cover}
 .sample.worn{height:100%;width:auto;aspect-ratio:720/1086;margin:auto}
-.stitching{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,calc(var(--w)*-.5cqw));display:flex;flex-direction:column;align-items:center;width:max-content}
+.stitching{position:absolute;left:calc(var(--x) + var(--dx)*1%);top:calc(var(--y) + var(--dy)*1%);transform:translate(-50%,calc(var(--w)*-.5cqw));display:flex;flex-direction:column;align-items:center;width:max-content}
 .pets{display:flex;align-items:flex-end;gap:calc(var(--w)*.05cqw)}
-.pets img{display:block;width:calc(var(--w)*1cqw);height:calc(var(--w)*1cqw);max-width:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 .9px .7px #1c0f0699)}
-.pets img.lift{filter:drop-shadow(.8px 0 0 #dccbaa) drop-shadow(-.8px 0 0 #dccbaa) drop-shadow(0 .8px 0 #dccbaa) drop-shadow(0 -.8px 0 #dccbaa)}
+.pets img{display:block;width:calc(var(--w)*1cqw);height:calc(var(--w)*1cqw);max-width:none;object-fit:contain;object-position:50% 100%}
 .flip .pets img{transform:scaleX(-1)}
-.worn .stitching{rotate:7deg}
+.cap.worn .stitching{rotate:7deg}
 .pet-name{font:italic 600 calc(var(--w)*.31cqw)/1.15 var(--font);letter-spacing:0;white-space:nowrap;margin-top:calc(var(--w)*.06cqw);color:#2b4436;text-shadow:0 .5px .4px #fff6}
 .on-dark .pet-name{color:#f1e6cc;text-shadow:0 .7px .7px #0009}
 .sample.close{transform:none}
 .sample.close .fabric,.sample.close .stitching{scale:var(--zoom)}
 .sample.close .fabric{transform-origin:var(--x) var(--y);translate:calc(50% - var(--x)) calc(46% - var(--y))}
-.sample.close .stitching{left:50%;top:46%;transform-origin:50% 0;transform:none;translate:-50% calc(var(--w)*var(--zoom)*-.5cqw)}
-.sample.close .pets img.lift{filter:drop-shadow(.4px 0 0 #dccbaa) drop-shadow(-.4px 0 0 #dccbaa) drop-shadow(0 .4px 0 #dccbaa) drop-shadow(0 -.4px 0 #dccbaa)}
+.sample.close .stitching{left:calc(50% + var(--dx)*var(--zoom)*1%);top:calc(46% + var(--dy)*var(--zoom)*1%);transform-origin:50% 0;transform:none;translate:-50% calc(var(--w)*var(--zoom)*-.5cqw)}
+/* Names sewn in slanted satin stitch, visible up close */
+.close:not(.printed) .pet-name{--a:#2b4436;--b:#4b6a58;color:transparent;background:repeating-linear-gradient(102deg,var(--a) 0 .09cqw,var(--b) .13cqw .2cqw,var(--a) .26cqw);background-clip:text;-webkit-background-clip:text;text-shadow:none;filter:drop-shadow(0 .06cqw .05cqw #0008);padding-inline:.1em}
+.close:not(.printed) .on-dark .pet-name{--a:#cdbd98;--b:#fbf2dc}
+/* The cap and bandana together, and the die-cut sticker */
+.duo{background:#e6dfd6}
+.duo .sample,.frame .duo .sample,.frame .duo .sample.close{position:absolute;width:66%;height:auto;border-radius:50%;align-self:auto}
+.duo.close>.sample,.frame .duo.close>.sample.close{width:56%}
+.duo .bandana{right:0;bottom:0}
+.socks .pet-name{font-size:calc(var(--w)*.2cqw)}
+.sample.sticker{background:#e5dfd6}
+.sticker .stitching{rotate:-8deg;filter:drop-shadow(1cqw 0 0 var(--dye)) drop-shadow(-1cqw 0 0 var(--dye)) drop-shadow(0 1cqw 0 var(--dye)) drop-shadow(0 -1cqw 0 var(--dye)) drop-shadow(.7cqw .7cqw 0 var(--dye)) drop-shadow(-.7cqw -.7cqw 0 var(--dye)) drop-shadow(0 .5cqw .6cqw #0005)}
+.sticker .pet-name{font-size:calc(var(--w)*.17cqw)}
 
 /* Product cards */
 .product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px clamp(20px,2.6vw,46px)}
@@ -254,6 +264,7 @@ dialog::backdrop{background:#13190f75}
 .swatches button{display:grid;place-content:center;width:40px;height:44px}
 .swatches button::after{content:"";display:block;border-radius:50%;height:24px;width:24px;background:var(--dye);border:1px solid #203d3240}
 .swatches button[aria-pressed=true]::after{outline:1.5px solid var(--spruce);outline-offset:3px}
+.all-pieces{text-align:center;margin-top:48px}
 
 /* Home bands */
 .yours{display:grid;grid-template-columns:1.15fr 1fr;background:var(--spruce);color:var(--cream);align-items:center;overflow:hidden}
