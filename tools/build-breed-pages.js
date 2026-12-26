@@ -99,7 +99,7 @@ function page({url,title,description,image,crumbs,main}){
 const tile=(p,lazy=true)=>`<a class="breed-tile" href="${p.url}"><img src="/img/tiles/${p.slug}.webp" alt="" ${lazy?'loading="lazy"':''}><span>${esc(p.kind==='Cat'&&!p.pattern?p.name.replace(/(?<!Forest) Cat$/,''):p.name)}</span></a>`;
 const tool=(p,type,tone,col='navy')=>'/'+designHash({...blank,type,slug:p.slug,col,tone});
 // The pieces shown on each breed page, with a color that suits it.
-const shown=[['crew','forest'],['cap','navy'],['hoodie','natural'],['polo','navy'],['beanie','wine'],['tote','natural']].filter(([t])=>product[t]);
+const shown=[['cap','navy'],['beanie','wine'],['polo','navy'],['hoodie','natural'],['crew','forest'],['tote','natural']].filter(([t])=>product[t]);
 
 // Breeds from the same group first, then the next ones in the same species.
 function related(p){
@@ -117,16 +117,16 @@ function breedPage(p){
   return page({
     url:p.url,image:`/collections/share/${p.url.split('/').pop()}.jpg`,
     title:`${p.name} Embroidered Sweatshirts & Hats | Coat & Tail`,
-    description:`A small embroidered ${p.name} emblem for sweatshirts, hats and more, in ${n>1?n+' coat colors: ':''}${list}. Try it on now. Coming soon.`,
+    description:`A small embroidered ${p.name} emblem for sweatshirts, hats and more, in ${n>4?n+' coat colors':(n>1?n+' coat colors: ':'')+list}. Try it on now. Coming soon.`,
     crumbs:[[p.kind+'s',groupURL(p.kind)],[p.name,p.url]],
     main:`<section class="browse wrap breed-page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="${groupURL(p.kind)}">${p.kind}s</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
     <div class="breed-intro">
       <img src="/${artURL(p.slug,0,true)}" alt="${esc(p.name)} emblem, ${lower(p.coats[0])}, stitched-look artwork" fetchpriority="high">
-      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'crew',0,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p></div>
+      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',0,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p></div>
     </div>
     <h2 class="row-title">${n>1?'Pick their':'Their'} <em>coat.</em></h2>
-    <div class="coat-row">${p.coats.map((c,i)=>`<a href="${tool(p,'crew',i)}"><img src="/${artURL(p.slug,i)}" alt="${esc(p.name)} emblem in ${esc(lower(c))}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div>
+    <div class="coat-row">${p.coats.map((c,i)=>`<a href="${tool(p,'cap',i)}"><img src="/${artURL(p.slug,i)}" alt="${esc(p.name)} emblem in ${esc(lower(c))}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div>
     <h2 class="row-title">See it on the <em>pieces.</em></h2>
     <div class="product-grid">${cards}</div>
     <div class="all-pieces"><a class="cta" href="/#breed/${p.slug}">See all ${Object.keys(product).length} pieces ${icon('arrow')}</a></div>
