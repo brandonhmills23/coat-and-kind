@@ -117,7 +117,7 @@ function breedPage(p){
   return page({
     url:p.url,image:`/collections/share/${p.url.split('/').pop()}.jpg`,
     title:`${p.name} Embroidered Sweatshirts & Hats | Coat & Tail`,
-    description:`A small embroidered ${p.name} emblem for sweatshirts, hats and more, in ${n>1?n+' coat colors: ':''}${list}. Try it on now. Coming soon.`,
+    description:`A small embroidered ${p.name} emblem for sweatshirts, hats and more, in ${n>4?n+' coat colors':(n>1?n+' coat colors: ':'')+list}. Try it on now. Coming soon.`,
     crumbs:[[p.kind+'s',groupURL(p.kind)],[p.name,p.url]],
     main:`<section class="browse wrap breed-page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="${groupURL(p.kind)}">${p.kind}s</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
