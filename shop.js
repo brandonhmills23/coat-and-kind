@@ -1,47 +1,37 @@
 'use strict';
 
-const breeds = [
-  ['golden','Golden Retriever','goldie goldy golden retriever goldens'],
-  ['frenchie','French Bulldog','frenchie frenchy bouledogue francais frenchies'],
-  ['lab','Labrador Retriever','lab labs labrador'],
-  ['dachshund','Dachshund','doxie doxen sausage dog weiner wiener hotdog dashund miniature dachshund teckel doxies'],
-  ['corgi','Pembroke Welsh Corgi','pembroke corgi corgis welsh corgi'],
-  ['goldendoodle','Goldendoodle','golden doodle goldenpoo groodle goldendoodles'],
-  ['basset','Basset Hound','bassett hound bassets'],
-  ['shiba','Shiba Inu','shibe shibas shiba inu'],
-  ['whippet','Whippet','whip whippets sighthound'],
-  ['borzoi','Borzoi','russian wolfhound borzois borzoys sighthound'],
-  ['xolo','Xoloitzcuintli','xolo mexican hairless xoloitzcuintle xolos'],
-  ...additions
-].map(([slug,name,aliases])=>({slug,name,aliases}));
+const breeds = dogs.map(([slug,name,aliases])=>({slug,name,aliases}));
 for(const [slug,name,tones,pattern] of cats){
   coats[slug]=tones;
-  breeds.push({slug,name,pattern,aliases:'cat kitten feline '+(pattern?'domestic shorthair mixed coat pattern ':'')+({'Tabby':'orange ginger tabbies','Tortoiseshell':'tortie','Piebald':'cow cat bicolor','Tuxedo':'black white','Maine Coon':'mainecoon','Sphynx':'hairless sphinx'}[name]||'')});
+  breeds.push({slug,name,pattern,aliases:'cat kitten feline '+(pattern?'domestic shorthair mixed coat pattern ':'')+({'Tabby':'orange ginger tabbies','Black Cat':'void','Gray Cat':'grey','Tortoiseshell':'tortie','Piebald':'cow cat bicolor','Tuxedo':'black white','Maine Coon':'mainecoon','Sphynx':'hairless sphinx'}[name]||'')});
 }
 
 // place: [x, y, width] of the emblem, in percent of the product picture.
-// dark: the same place on the navy, forest and burgundy pictures, where they are framed differently.
+// dark: the same place on every color but the first, where those pictures are framed differently.
 // raise: how far the emblem moves up to make room for a name.
 // pair: how much each emblem shrinks when there are two. printed: this piece can't be embroidered.
 const product = {
   cap: {title:'The Washed Cap', short:'washed cap', menu:'Washed cap', light:'Natural', shade:'#e7d9bf',
     copy:'A soft, unstructured crown and a curved brim.',
     places:{front:['Front',50,32,12],side:['Off center',63.5,33.5,9]}, worn:[44.45,17.6,14.4]},
-  polo: {title:'The Piqué Polo', short:'piqué polo', menu:'Polo', light:'White', shade:'#f7f6f2',
-    copy:'A classic collared polo with the emblem just over the heart.',
-    places:{chest:['Left chest',62,30,6]}, worn:[63.6,47.9,10]},
-  crew: {title:'The Crewneck', short:'crewneck', menu:'Crewneck', light:'Oat', shade:'#ddd3c4',
-    copy:'A relaxed sweatshirt with a ribbed collar, cuffs and hem.',
-    places:{chest:['Left chest',63,34,7.6],center:['Center chest',50,38,17]}},
   hoodie: {title:'The Hoodie', short:'hoodie', menu:'Hoodie', light:'Sand', shade:'#d9bd92',
     copy:'A warm pullover with a drawstring hood and a front pocket.',
     places:{chest:['Left chest',64,40,7.6],center:['Center chest',50,47.3,11]}},
-  zip: {title:'The Quarter-Zip', short:'quarter-zip', menu:'Quarter-zip', light:'Oat', shade:'#ddd3c4',
-    copy:'A stand collar, a short zip and one emblem beside it.',
-    places:{chest:['Left chest',65,37,7.4]}},
+  crew: {title:'The Crewneck', short:'crewneck', menu:'Crewneck', light:'Oat', shade:'#ddd3c4',
+    copy:'A relaxed sweatshirt with a ribbed collar, cuffs and hem.',
+    places:{chest:['Left chest',63,34,7.6],center:['Center chest',50,38,17]}},
+  tote: {title:'The Canvas Tote', short:'canvas tote', menu:'Canvas tote', light:'Natural', shade:'#eadcc0',
+    copy:'Long handles and a larger emblem in the middle of the canvas.',
+    places:{front:['Front',50,63,24]}, pair:.75},
   tee: {title:'The Everyday Tee', short:'tee', menu:'Tee', light:'Ivory', shade:'#efe4cd',
     copy:'A short-sleeved tee you’ll reach for first.',
     places:{chest:['Left chest',62.5,34,7.4],center:['Center chest',50,39,16]}},
+  polo: {title:'The Piqué Polo', short:'piqué polo', menu:'Polo', light:'White', shade:'#f7f6f2',
+    copy:'A classic collared polo with the emblem just over the heart.',
+    places:{chest:['Left chest',62,30,6]}, worn:[63.6,47.9,10]},
+  zip: {title:'The Quarter-Zip', short:'quarter-zip', menu:'Quarter-zip', light:'Oat', shade:'#ddd3c4',
+    copy:'A stand collar, a short zip and one emblem beside it.',
+    places:{chest:['Left chest',65,37,7.4]}},
   beanie: {title:'The Cuffed Beanie', short:'beanie', menu:'Beanie', light:'Oat', shade:'#ddcbaa',
     copy:'A ribbed knit with a folded cuff that frames the emblem.',
     places:{front:['Front',51,66,15]}, dark:{front:[49,65,17]}, raise:3},
@@ -51,15 +41,12 @@ const product = {
   pants: {title:'The Pajama Pants', short:'pajama pants', menu:'Pajama pants', light:'Sage', shade:'#9aa583',
     copy:'A drawstring waist, a straight leg and an emblem on the hip.',
     places:{hip:['Hip',62,29,8]}},
-  tote: {title:'The Canvas Tote', short:'canvas tote', menu:'Canvas tote', light:'Natural', shade:'#eadcc0',
-    copy:'Long handles and a larger emblem in the middle of the canvas.',
-    places:{front:['Front',50,63,24]}, pair:.75},
-  bandana: {title:'The Pet Bandana', short:'pet bandana', menu:'Pet bandana', light:'Oat', shade:'#ddd3c4',
-    copy:'A matching piece for your pet. We’re still working out the sizes.',
-    places:{front:['Front',48,47,18]}},
   set: {title:'The Matching Set', short:'cap and bandana set', menu:'Matching set', light:'Natural', shade:'#e7d9bf',
     copy:'A washed cap for you and a bandana for your pet, with the same emblem.',
     places:{front:['Front',50,32,12]}},
+  bandana: {title:'The Pet Bandana', short:'pet bandana', menu:'Pet bandana', light:'Oat', shade:'#ddd3c4',
+    copy:'A matching piece for your pet. We’re still working out the sizes.',
+    places:{front:['Front',48,47,18]}},
   mug: {title:'The Morning Mug', short:'mug', menu:'Mug', light:'Ivory', shade:'#efe8d8', printed:true,
     copy:'A ceramic mug printed with a picture of the stitched emblem.',
     places:{front:['Front',39.5,49,26]}, pair:.6},
@@ -68,7 +55,36 @@ const product = {
     places:{front:['Front',50,49,64]}, pair:.6}
 };
 const range=Object.keys(product);
-const dyes={natural:['Natural','#e7d9bf'],navy:['Navy','#28354b'],forest:['Forest','#294838'],wine:['Burgundy','#7d3543']};
+// Garment colors: img/studio/<piece>-<color>.webp. The first one is each piece's own light color.
+const dyes={
+  natural:['Natural','#e7d9bf'],
+  white:['White','#f4f2ec'],
+  ivory:['Ivory','#eee5d0'],
+  stone:['Stone','#cfc0a8'],
+  khaki:['Khaki','#b59a72'],
+  camel:['Camel','#a88460'],
+  brown:['Chocolate','#4f3527'],
+  gray:['Gray','#b3b1ac'],
+  charcoal:['Charcoal','#46464a'],
+  black:['Black','#1d1d1f'],
+  navy:['Navy','#28354b'],
+  royal:['Royal blue','#2c4a8f'],
+  denim:['Slate blue','#566a80'],
+  sky:['Sky blue','#b4cadb'],
+  seafoam:['Seafoam','#b5cfc4'],
+  forest:['Forest','#294838'],
+  olive:['Olive','#585636'],
+  sage:['Sage','#97a187'],
+  butter:['Butter','#f0d48e'],
+  gold:['Mustard','#d29a2c'],
+  rust:['Rust','#b4562a'],
+  red:['Red','#a9242b'],
+  wine:['Burgundy','#7d3543'],
+  plum:['Plum','#5a3350'],
+  rose:['Dusty rose','#c08a86'],
+  pink:['Pink','#edc0c2'],
+  lavender:['Lavender','#c3b5d3']
+};
 const NAME_MAX=12;
 
 const $ = (s,ctx=document)=>ctx.querySelector(s);
@@ -81,11 +97,19 @@ const pet = slug => slug.startsWith('cat-')?'Cat':'Dog';
 const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const colorName = (type,col)=>col==='natural'?product[type].light:dyes[col][0];
 const colorHex = (type,col)=>col==='natural'?product[type].shade:dyes[col][1];
+// A piece whose own light color is already white, ivory or sage doesn't list it twice.
+const colorsFor = type=>Object.keys(dyes).filter(c=>c==='natural'||dyes[c][0]!==product[type].light);
+const isDark = (type,col)=>{
+  if(col==='natural')return false;
+  const [r,g,b]=dyes[col][1].match(/\w\w/g).map(v=>parseInt(v,16));
+  return r*.3+g*.59+b*.11<125;
+};
+const toneFor = (slug,value)=>/^\d$/.test(value)&&value<coats[slug].length?+value:0;
 const artURL = (slug,tone,large)=>`img/coats/${large?'':'small/'}${slug}-${tone}.webp`;
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226b`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -104,10 +128,10 @@ function readDesign(type,parts,query){
   const q=new URLSearchParams(query);
   const [slug,col,tone]=parts;
   const [second,tone2]=(q.get('with')||'').split('.');
-  const known=breeds.some(b=>b.slug===second);
-  return {type, slug:breedBy(slug).slug, col:Object.hasOwn(dyes,col)?col:'navy', tone:+(['1','2'].includes(tone)&&tone),
+  const known=breeds.some(b=>b.slug===second), pick=breedBy(slug).slug;
+  return {type, slug:pick, col:colorsFor(type).includes(col)?col:Object.hasOwn(dyes,col)?'natural':'navy', tone:toneFor(pick,tone),
     place:Object.hasOwn(product[type].places,q.get('place'))?q.get('place'):Object.keys(product[type].places)[0],
-    flip:q.get('flip')==='1', name:cleanName(q.get('name')||'').trim(), second:known?second:'', tone2:known&&['1','2'].includes(tone2)?+tone2:0};
+    flip:q.get('flip')==='1', name:cleanName(q.get('name')||'').trim(), second:known?second:'', tone2:known?toneFor(second,tone2):0};
 }
 function designHash(d){
   const q=new URLSearchParams();
@@ -127,9 +151,9 @@ function describe(d){
 function garment(d,mode='',inner=false){
   const p=product[d.type], label=inner?'':`role="img" aria-label="${esc(describe(d))}, digital mockup"`;
   if(d.type==='set')return `<div ${label} class="sample duo ${mode}">${garment({...d,type:'cap',place:''},mode,true)}${garment({...d,type:'bandana',place:''},mode,true)}</div>`;
-  const dark=d.col!=='natural', close=mode==='close', worn=mode==='worn', name=d.name.trim();
+  const dark=isDark(d.type,d.col), close=mode==='close', worn=mode==='worn', name=d.name.trim();
   const key=Object.hasOwn(p.places,d.place)?d.place:Object.keys(p.places)[0];
-  let [x,y,w]=worn?p.worn:dark&&p.dark?p.dark[key]:p.places[key].slice(1);
+  let [x,y,w]=worn?p.worn:d.col!=='natural'&&p.dark?p.dark[key]:p.places[key].slice(1);
   if(name&&p.raise)y-=p.raise;
   // Socks carry one emblem each, so a second pet goes on the second sock.
   const socks=d.type==='socks', two=d.second&&!socks;
@@ -139,7 +163,7 @@ function garment(d,mode='',inner=false){
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
   const first=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
-    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226`,'','fabric',!mode)}
+    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226b`,'','fabric',!mode)}
     ${socks?stitch(first,-10,-1.5)+stitch(other||first,10,1.5):stitch(first+other)}
   </div>`;
 }
@@ -155,23 +179,31 @@ function breedTile(b){
 function tonePicker(slug,tone,which){
   return `<div class="tones" role="group" aria-label="${breedBy(slug).name} coat">${coats[slug].map((label,i)=>`<button data-tone="${i}" data-which="${which}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}<span>${label}</span></button>`).join('')}</div>`;
 }
-function swatches(type,col){
-  return `<div class="swatches" role="group" aria-label="${product[type].title} color">${Object.keys(dyes).map(c=>`<button style="--dye:${colorHex(type,c)}" aria-pressed="${c===col}" data-color="${c}" title="${colorName(type,c)}" aria-label="${colorName(type,c)}"></button>`).join('')}</div>`;
+function swatches(type,col,list=colorsFor(type)){
+  return `<div class="swatches" role="group" aria-label="${product[type].title} color">${list.map(c=>`<button style="--dye:${colorHex(type,c)}" aria-pressed="${c===col}" data-color="${c}" title="${colorName(type,c)}" aria-label="${colorName(type,c)}"></button>`).join('')}</div>`;
+}
+// Cards show a few choices and count the rest. The chosen one is always among them.
+const few=(list,chosen,count)=>list.slice(0,count).includes(chosen)?list.slice(0,count):[...list.slice(0,count-1),chosen];
+const others=(total,shown,href,what)=>total>shown?`<a class="others" href="${href}" aria-label="See all ${total} ${what}">+${total-shown}</a>`:'';
+function coatIcons(slug,tone,href){
+  const list=few(coats[slug].map((_,i)=>i),tone,3);
+  return `<div class="coat-icons" role="group" aria-label="${breedBy(slug).name} coat">${list.map(i=>`<button data-coat="${i}" title="${coats[slug][i]}" aria-label="${coats[slug][i]}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}</button>`).join('')}${others(coats[slug].length,list.length,href,'coats')}</div>`;
 }
 function card(type,slug,col,tone=0){
-  const d={...blank,type,slug,col,tone};
+  const d={...blank,type,slug,col,tone}, href=designHash(d);
+  const list=few(['natural','navy','forest','wine'],col,4);
   return `<article class="product-card" data-type="${type}" data-slug="${slug}" data-selected="${tone}">
-    <a href="${designHash(d)}"><div class="still">${garment(d)}<small>Mockup</small></div><h3>${product[type].title}</h3></a>
+    <a href="${href}"><div class="still">${garment(d)}<small>Mockup</small></div><h3>${product[type].title}</h3></a>
     <p class="breed-caption">${breedBy(slug).name}, <span data-coat-label aria-live="polite">${coats[slug][tone].toLowerCase()}</span></p>
     <div class="card-foot">
-      <div class="coat-icons" role="group" aria-label="${breedBy(slug).name} coat">${coats[slug].map((name,i)=>`<button data-coat="${i}" title="${name}" aria-label="${name}" aria-pressed="${tone===i}">${photo(artURL(slug,i),'')}</button>`).join('')}</div>
-      ${swatches(type,col)}
+      ${coatIcons(slug,tone,href)}
+      <div class="card-colors">${swatches(type,col,list)}${others(colorsFor(type).length,list.length,href,'colors')}</div>
     </div>
   </article>`;
 }
 const drawnNames=new Set(breeds.map(b=>b.name));
-const pending=["Australian Cattle Dog","Bedlington Terrier","Brussels Griffon","Cockapoo","Greyhound","Italian Greyhound","Mudi","Nova Scotia Duck Tolling Retriever","Otterhound","Puli","Samoyed","Schipperke","Wirehaired Pointing Griffon"].filter(n=>!drawnNames.has(n));
-const nickname={'Australian Cattle Dog':'blue heeler red heeler','Nova Scotia Duck Tolling Retriever':'toller'};
+const pending=["Bedlington Terrier","Brussels Griffon","Cockapoo","Greyhound","Italian Greyhound","Mudi","Nova Scotia Duck Tolling Retriever","Otterhound","Puli","Samoyed","Schipperke","Wirehaired Pointing Griffon"].filter(n=>!drawnNames.has(n));
+const nickname={'Nova Scotia Duck Tolling Retriever':'toller'};
 
 function signup(kind='notify',breed=''){
   const ask=kind==='request';
@@ -192,7 +224,7 @@ function signup(kind='notify',breed=''){
 // ---------- Pages ----------
 function home(){
   const row=(label,list)=>`<section class="breed-bar">
-    <div class="bar-heading"><h3>${label}</h3>${link(label.toLowerCase(),'View all')}</div>
+    <div class="bar-heading"><h3>${label}</h3><a href="/collections/${label.toLowerCase()}" class="more">View all ${icon('arrow')}</a></div>
     <div class="rail">
       <button aria-label="Previous ${label}" data-shift="-1">${icon('down')}</button>
       <div class="strip">${list.map(breedTile).join('')}</div>
@@ -215,13 +247,13 @@ function home(){
     <div class="yours-picture">${garment(sample,'close')}</div>
     <div class="feature-copy">
       <h2>Make it <em>yours.</em></h2>
-      <p>Match their coat. Put a second pet beside the first. Add a name. Try it on any of our ${range.length} pieces, in four colors.</p>
+      <p>Match their coat. Put a second pet beside the first. Add a name. Try it on any of our ${range.length} pieces, in more than 25 colors.</p>
       <a class="cta light" href="${designHash(sample)}">Start with this one ${icon('arrow')}</a>
     </div>
   </section>
   <section class="collection wrap">
     <div class="group-head"><h2>The <em>collection.</em></h2></div>
-    <div class="product-grid">${card('cap','lab','navy',2)}${card('crew','cat-siamese','wine')}${card('hoodie','dachshund','natural')}${card('polo','corgi','navy')}${card('beanie','cat-tabby','forest')}${card('tote','frenchie','natural')}</div>
+    <div class="product-grid">${card('cap','lab','navy',2)}${card('crew','cat-siamese','wine')}${card('hoodie','dachshund','natural')}${card('polo','corgi','navy')}${card('tee','cat-tabby','sky')}${card('tote','frenchie','natural')}</div>
     <div class="all-pieces"><a class="cta" href="#shop">See all ${range.length} pieces ${icon('arrow')}</a></div>
   </section>
   ${notifyBand()}
@@ -231,12 +263,12 @@ function notifyBand(){
   return `<section class="notify"><div class="notify-copy"><h2>Be there on <em>day one.</em></h2><p>${signupOn?'We’ll email you when the shop opens.':'Pick your breed and your piece now. We’ll have more to share when the shop opens.'}</p></div>${signup()}</section>`;
 }
 function collection(slug='',tone=0){
-  const b=breeds.find(x=>x.slug===slug), mix=['frenchie','lab','cat-mainecoon','golden','cat-siamese','shiba','dachshund','corgi','cat-bengal','basset','beagle','husky','cat-tuxedo','borzoi'], cols=['forest','navy','navy','wine','forest','natural','wine','navy','natural','natural','wine','navy','natural','natural'];
+  const b=breeds.find(x=>x.slug===slug), mix=['frenchie','cat-mainecoon','lab','golden','cat-siamese','shiba','dachshund','corgi','cat-bengal','basset','beagle','husky','cat-tuxedo','borzoi'], cols=['forest','navy','rose','natural','sage','navy','gray','wine','natural','natural','khaki','denim','natural','natural'];
   return `<section class="browse wrap">
     ${b?back('breeds','All breeds'):''}
-    ${b?`<div class="group-head">${tile(b.slug,false)}<h1>${b.name}</h1>${b.pattern?'<p>Cat coat pattern</p>':''}</div>`:title('The <em>collection.</em>',`${range.length} pieces, four colors, any breed we’ve drawn.`)}
+    ${b?`<div class="group-head">${tile(b.slug,false)}<h1>${b.name}</h1>${b.pattern?'<p>Cat coat pattern</p>':''}</div>`:title('The <em>collection.</em>',`${range.length} pieces, more than 25 colors, any breed we’ve drawn.`)}
     <div class="switch-dog"><label for="wardrobe">${b?'Change breed':'See it with'}</label>
-    <div class="select-wrap"><select id="wardrobe"><option value="">${b?'Mixed breeds':'Choose your breed'}</option>${menuOptions(slug)}</select>${icon('down')}</div></div>
+    <div class="select-wrap"><select id="wardrobe"><option value="">${b?'All breeds':'Choose your breed'}</option>${menuOptions(slug)}</select>${icon('down')}</div></div>
     ${b?`<div id="shared-tones">${tonePicker(b.slug,tone,'all')}</div>`:''}
     <div class="product-grid">${range.map((t,i)=>card(t,b?.slug||mix[i],cols[i],b?tone:0)).join('')}</div>
     <div class="request-row">Can’t find your breed or mix? ${link('request','Request a breed')}</div>
@@ -272,6 +304,7 @@ const faq=[
   ['What if my breed isn’t here?',`Tell us through a <a href="#request">breed request</a>. We draw the most requested breeds first, and each new emblem joins the library for everyone.`],
   ['Can I add my pet’s name or a second pet?',`Yes. Open any piece to add a name of up to ${NAME_MAX} characters, or put two pets side by side. Names and pairs may change once we’ve stitched samples.`],
   ['Will the finished piece look like the picture?','The pictures are digital mockups. Thread colors, size and fine details may change when we stitch real samples.'],
+  ['Will every color be available?','We’re showing every color we’d like to offer. The final list for each piece depends on the fabrics we approve, so some colors may change or come later.'],
   ['What will it cost?','We’ll post prices when the shop opens, after we’ve approved samples.'],
   ['What sizes will you have?','The cap is planned as one adjustable size. We’ll post measurements for clothing, socks and the pet bandana before the shop opens.'],
   ['Is everything embroidered?','Everything made of fabric is planned with an embroidered emblem. The mug and the sticker are printed with a picture of it.'],
@@ -370,7 +403,7 @@ function render(){
     view='front';
     page=detail();
   }
-  else if(route==='breed')page=collection(breedBy(slug).slug,+(['1','2'].includes(second)&&second));
+  else if(route==='breed')page=collection(breedBy(slug).slug,toneFor(breedBy(slug).slug,second));
   // Links from the first version of the site: the lookbook and the catalog.
   else if(['shop','lookbook','catalog'].includes(route))page=collection();
   else if(['faq','shipping','story','request','privacy','notify'].includes(route)){
@@ -396,7 +429,8 @@ function openMenu(){
 function updateCard(holder){
   const type=holder.dataset.type,slug=holder.dataset.slug,tone=+holder.dataset.selected;
   const d={...blank,type,slug,tone,col:$('[data-color][aria-pressed=true]',holder).dataset.color};
-  $('a',holder).href=designHash(d);
+  if(!$(`[data-coat="${tone}"]`,holder))$('.coat-icons',holder).outerHTML=coatIcons(slug,tone,designHash(d));
+  $$('a',holder).forEach(a=>a.href=designHash(d));
   $('.sample',holder).outerHTML=garment(d);
   $('[data-coat-label]',holder).textContent=coats[slug][tone].toLowerCase();
   $$('[data-coat]',holder).forEach(el=>el.setAttribute('aria-pressed',+el.dataset.coat===tone));
