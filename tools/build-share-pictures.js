@@ -24,7 +24,7 @@ const types={'.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'};
     .words{padding:0 52px}.words h1{font-size:76px;line-height:1}.words p{font:27px/1.35 var(--font);margin-top:26px}.words .wordmark{font-size:40px;margin-top:56px}`});
   for(const p of pages){
     await tab.evaluate(async p=>{
-      document.body.innerHTML='<div class="art"><img></div><div class="words"><h1></h1><p>Sweatshirts, hats and more. Coming soon.</p><div class="wordmark">Coat &amp; Tail</div></div>';
+      document.body.innerHTML='<div class="art"><img></div><div class="words"><h1></h1><p>Hats, polos, hoodies and more. Coming soon.</p><div class="wordmark">Coat &amp; Tail</div></div>';
       const h=document.querySelector('h1');h.append(p.name+', ');const em=document.createElement('em');em.textContent='embroidered.';h.append(em);
       const img=document.querySelector('img');img.src=`/img/coats/${p.slug}-0.webp`;await img.decode();await document.fonts.ready;
     },p);
