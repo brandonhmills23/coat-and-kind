@@ -52,7 +52,7 @@ header nav a{padding:4px 0}
 .icon-button{height:42px;width:42px}
 .mobile,.short{display:none}
 .hero{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;background:#20261b;color:var(--cream);min-height:clamp(438px,min(40vw,58.5svh),825px);padding:clamp(50px,4.3vw,95px) var(--pad)}
-.hero>img,.hero::after{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 4%}
+.hero img,.hero::after{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 4%}
 .hero::after{content:"";background:linear-gradient(90deg,rgba(13,23,13,.49),rgba(12,21,12,.29) 32%,transparent 57%)}
 .hero h1{font-size:clamp(66px,6.55vw,138px);line-height:.97;letter-spacing:-.043em}
 .hero h1 em{letter-spacing:-.047em}
@@ -134,7 +134,7 @@ dialog::backdrop{background:#13190f75}
   .hero h1{font-size:7.7vw}
   .hero-copy{width:46%}
   .hero p{font-size:16px}
-  .hero>img{object-position:54% 20%}
+  .hero img{object-position:54% 20%}
   .cta{padding:13px 22px;min-height:50px}
   .strip{--shown:4}
   .library{grid-template-columns:repeat(3,1fr)}
@@ -148,7 +148,7 @@ dialog::backdrop{background:#13190f75}
   .utility svg{width:21px;height:21px}
   .utility>*::after{content:"";position:absolute;inset:-8px -5px}
   .hero{min-height:clamp(490px,116vw,620px);align-items:flex-end;padding:0 6.4vw 33px;background:#192418}
-  .hero>img{height:81%;object-position:73% 0}
+  .hero img{height:81%;object-position:73% 0}
   .hero::after{background:linear-gradient(0deg,#192418 19%,rgba(17,26,14,.69) 34%,rgba(17,24,13,.36) 48%,transparent 67%)}
   .hero-copy{width:100%}
   .hero h1{font-size:clamp(48px,14.7vw,76px);line-height:.99}
@@ -219,6 +219,9 @@ dialog::backdrop{background:#13190f75}
 .bar-heading h3{font-size:clamp(28px,2.3vw,40px)}
 
 /* Mockups */
+picture{display:contents}
+/* Until shop.js draws the page, keep the footer below the screen so nothing jumps. */
+@media(scripting:enabled){main:has(>noscript){min-height:100vh}}
 .sample{display:block;position:relative;aspect-ratio:1;width:100%;overflow:hidden;isolation:isolate;container-type:inline-size;transform-origin:0 0}
 .sample .fabric{width:100%;height:100%;object-fit:cover}
 .sample.worn{height:100%;width:auto;aspect-ratio:720/1086;margin:auto}

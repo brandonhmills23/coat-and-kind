@@ -24,7 +24,7 @@ const {breeds,coats,product,blank,garment,designHash,artURL,pet}=box.shop;
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const version=f=>f+'?v='+crypto.createHash('sha1').update(read(f)).digest('hex').slice(0,8);
-const rooted=html=>html.replace(/(src|href)="(?!\/|#|https?:)/g,'$1="/').replace(/href="#(?!arrow|down|magnify|hamburger|close|plus|main)/g,'href="/#');
+const rooted=html=>html.replace(/(src|srcset|href)="(?!\/|#|https?:)/g,'$1="/').replace(/href="#(?!arrow|down|magnify|hamburger|close|plus|main)/g,'href="/#');
 
 const copy=new Map(read('tools/breed-copy.txt').split('\n').filter(l=>l&&l[0]!=='#').map(l=>{
   const [slug,name,group,text]=l.split('|');return [slug,{name,group,text}];
