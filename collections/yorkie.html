@@ -110,6 +110,9 @@
     const drawer=document.getElementById('drawer');
     document.querySelector('[data-open]').addEventListener('click',()=>drawer.showModal());
     drawer.querySelector('[data-dismiss]').addEventListener('click',()=>drawer.close());
+    // Keep campaign tags such as ?utm_source=club on links within the site.
+    const tags=new URLSearchParams([...new URLSearchParams(location.search)].filter(([k])=>k.startsWith('utm_'))).toString();
+    if(tags)document.querySelectorAll('a[href^="/"]').forEach(a=>{const [p,h]=a.getAttribute('href').split('#');a.setAttribute('href',p+'?'+tags+(h?'#'+h:''));});
     drawer.addEventListener('click',e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close();});
   </script>
 </body>
