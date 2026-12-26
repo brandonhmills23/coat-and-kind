@@ -19,17 +19,53 @@ for(const [slug,name,tones,pattern] of cats){
   breeds.push({slug,name,pattern,aliases:'cat kitten feline '+(pattern?'domestic shorthair mixed coat pattern ':'')+({'Tabby':'orange ginger tabbies','Tortoiseshell':'tortie','Piebald':'cow cat bicolor','Tuxedo':'black white','Maine Coon':'mainecoon','Sphynx':'hairless sphinx'}[name]||'')});
 }
 
-// place: [x, y, width] of the emblem, in percent of the product picture
+// place: [x, y, width] of the emblem, in percent of the product picture.
+// dark: the same place on the navy, forest and burgundy pictures, where they are framed differently.
+// raise: how far the emblem moves up to make room for a name.
+// pair: how much each emblem shrinks when there are two. printed: this piece can't be embroidered.
 const product = {
-  cap: {title:'The Washed Cap', short:'washed cap', light:'Natural', shade:'#e7d9bf',
+  cap: {title:'The Washed Cap', short:'washed cap', menu:'Washed cap', light:'Natural', shade:'#e7d9bf',
     copy:'A soft, unstructured crown and a curved brim.',
-    places:{front:['Front',50,32,12],side:['Off center',63.5,33.5,9]}},
-  crew: {title:'The Crewneck', short:'crewneck', light:'Oat', shade:'#ddd3c4',
+    places:{front:['Front',50,32,12],side:['Off center',63.5,33.5,9]}, worn:[44.45,17.6,14.4]},
+  polo: {title:'The Piqué Polo', short:'piqué polo', menu:'Polo', light:'White', shade:'#f7f6f2',
+    copy:'A classic collared polo with the emblem just over the heart.',
+    places:{chest:['Left chest',62,30,6]}, worn:[63.6,47.9,10]},
+  crew: {title:'The Crewneck', short:'crewneck', menu:'Crewneck', light:'Oat', shade:'#ddd3c4',
     copy:'A relaxed sweatshirt with a ribbed collar, cuffs and hem.',
     places:{chest:['Left chest',63,34,7.6],center:['Center chest',50,38,17]}},
-  hoodie: {title:'The Hoodie', short:'hoodie', light:'Sand', shade:'#d9bd92',
+  hoodie: {title:'The Hoodie', short:'hoodie', menu:'Hoodie', light:'Sand', shade:'#d9bd92',
     copy:'A warm pullover with a drawstring hood and a front pocket.',
-    places:{chest:['Left chest',64,40,7.6],center:['Center chest',50,47.3,11]}}
+    places:{chest:['Left chest',64,40,7.6],center:['Center chest',50,47.3,11]}},
+  zip: {title:'The Quarter-Zip', short:'quarter-zip', menu:'Quarter-zip', light:'Oat', shade:'#ddd3c4',
+    copy:'A stand collar, a short zip and one emblem beside it.',
+    places:{chest:['Left chest',65,37,7.4]}},
+  tee: {title:'The Everyday Tee', short:'tee', menu:'Tee', light:'Ivory', shade:'#efe4cd',
+    copy:'A short-sleeved tee you’ll reach for first.',
+    places:{chest:['Left chest',62.5,34,7.4],center:['Center chest',50,39,16]}},
+  beanie: {title:'The Cuffed Beanie', short:'beanie', menu:'Beanie', light:'Oat', shade:'#ddcbaa',
+    copy:'A ribbed knit with a folded cuff that frames the emblem.',
+    places:{front:['Front',51,66,15]}, dark:{front:[49,65,17]}, raise:3},
+  socks: {title:'The Crew Socks', short:'crew socks', menu:'Crew socks', light:'Ivory', shade:'#efe4cd',
+    copy:'Ribbed socks with two stripes and an emblem on each one.',
+    places:{cuff:['Below the stripes',60.4,34,9]}},
+  pants: {title:'The Pajama Pants', short:'pajama pants', menu:'Pajama pants', light:'Sage', shade:'#9aa583',
+    copy:'A drawstring waist, a straight leg and an emblem on the hip.',
+    places:{hip:['Hip',62,29,8]}},
+  tote: {title:'The Canvas Tote', short:'canvas tote', menu:'Canvas tote', light:'Natural', shade:'#eadcc0',
+    copy:'Long handles and a larger emblem in the middle of the canvas.',
+    places:{front:['Front',50,63,24]}, pair:.75},
+  bandana: {title:'The Pet Bandana', short:'pet bandana', menu:'Pet bandana', light:'Oat', shade:'#ddd3c4',
+    copy:'A matching piece for your pet. We’re still working out the sizes.',
+    places:{front:['Front',48,47,18]}},
+  set: {title:'The Matching Set', short:'cap and bandana set', menu:'Matching set', light:'Natural', shade:'#e7d9bf',
+    copy:'A washed cap for you and a bandana for your pet, with the same emblem.',
+    places:{front:['Front',50,32,12]}},
+  mug: {title:'The Morning Mug', short:'mug', menu:'Mug', light:'Ivory', shade:'#efe8d8', printed:true,
+    copy:'A ceramic mug printed with a picture of the stitched emblem.',
+    places:{front:['Front',39.5,49,26]}, pair:.6},
+  sticker: {title:'The Breed Sticker', short:'sticker', menu:'Sticker', light:'White', shade:'#fffdf8', printed:true,
+    copy:'A die-cut sticker printed with a picture of the stitched emblem.',
+    places:{front:['Front',50,49,64]}, pair:.6}
 };
 const range=Object.keys(product);
 const dyes={natural:['Natural','#e7d9bf'],navy:['Navy','#28354b'],forest:['Forest','#294838'],wine:['Burgundy','#7d3543']};
@@ -45,11 +81,11 @@ const pet = slug => slug.startsWith('cat-')?'Cat':'Dog';
 const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const colorName = (type,col)=>col==='natural'?product[type].light:dyes[col][0];
 const colorHex = (type,col)=>col==='natural'?product[type].shade:dyes[col][1];
-const artURL = (slug,tone)=>`img/coats/${slug}-${tone}.webp`;
+const artURL = (slug,tone,large)=>`img/coats/${large?'':'small/'}${slug}-${tone}.webp`;
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261226`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -84,21 +120,27 @@ function designHash(d){
 }
 function describe(d){
   const one=(s,t)=>`${breedBy(s).name} (${coats[s][t].toLowerCase()})`;
-  return `${colorName(d.type,d.col)} ${product[d.type].short} with ${one(d.slug,d.tone)}${d.second?' and '+one(d.second,d.tone2):''}${d.name.trim()?`, “${d.name.trim()}” stitched below`:''}`;
+  return `${colorName(d.type,d.col)} ${product[d.type].short} with ${one(d.slug,d.tone)}${d.second?' and '+one(d.second,d.tone2):''}${d.name.trim()?`, “${d.name.trim()}” ${product[d.type].printed?'printed':'stitched'} below`:''}`;
 }
 
 // Draws the emblem, second pet and name on the product picture.
-function garment(d,mode=''){
-  const p=product[d.type], dark=d.col!=='natural';
-  const places=p.places, key=Object.hasOwn(places,d.place)?d.place:Object.keys(places)[0];
-  let [,x,y,w]=places[key];
-  if(mode==='worn')[x,y,w]=[44.45,17.6,14.4];
-  const sew=(slug,tone)=>`<img class="${dark&&mode!=='worn'&&darkCoats.includes(slug+'-'+tone)?'lift':''}" src="${artURL(slug,tone)}" alt="">`;
-  const size=d.second?w*.92:w;
-  const zoom=mode==='close'?Math.min(4.6,(d.second?46:58)/(d.second?size*2:size)):1;
-  return `<div role="img" aria-label="${esc(describe(d))}, digital mockup" class="sample ${d.type} ${mode}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom}">
-    ${photo(`img/studio/${d.type}-${mode==='worn'?'life':d.col}.webp`,'','fabric',!mode)}
-    <div class="stitching ${d.flip?'flip':''} ${dark&&mode!=='worn'?'on-dark':''}"><div class="pets">${sew(d.slug,d.tone)}${d.second?sew(d.second,d.tone2):''}</div>${d.name.trim()?`<span class="pet-name">${esc(d.name.trim())}</span>`:''}</div>
+function garment(d,mode='',inner=false){
+  const p=product[d.type], label=inner?'':`role="img" aria-label="${esc(describe(d))}, digital mockup"`;
+  if(d.type==='set')return `<div ${label} class="sample duo ${mode}">${garment({...d,type:'cap',place:''},mode,true)}${garment({...d,type:'bandana',place:''},mode,true)}</div>`;
+  const dark=d.col!=='natural', close=mode==='close', worn=mode==='worn', name=d.name.trim();
+  const key=Object.hasOwn(p.places,d.place)?d.place:Object.keys(p.places)[0];
+  let [x,y,w]=worn?p.worn:dark&&p.dark?p.dark[key]:p.places[key].slice(1);
+  if(name&&p.raise)y-=p.raise;
+  // Socks carry one emblem each, so a second pet goes on the second sock.
+  const socks=d.type==='socks', two=d.second&&!socks;
+  const size=two?w*(p.pair||.92):w;
+  const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
+  const sew=(slug,tone)=>`<img src="${artURL(slug,tone,close||worn||size>16)}" alt="">`;
+  const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
+  const first=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
+  return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
+    ${d.type==='sticker'?'<div class="fabric"></div>':photo(`img/studio/${d.type}-${worn?'life':d.col}.webp?v=20261226`,'','fabric',!mode)}
+    ${socks?stitch(first,-10,-1.5)+stitch(other||first,10,1.5):stitch(first+other)}
   </div>`;
 }
 
@@ -162,7 +204,7 @@ function home(){
     <img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
-      <p>Your dog or cat, embroidered small on caps, crewnecks and hoodies. Coming soon.</p>
+      <p>Your dog or cat, embroidered small on caps, sweatshirts, socks and more. Coming soon.</p>
       <div class="hero-actions">${link('breeds','Find your breed','cta light')}${signupOn?'<a class="hero-link" href="#notify">Notify me</a>':''}</div>
     </div>
   </section>
@@ -173,25 +215,26 @@ function home(){
     <div class="yours-picture">${garment(sample,'close')}</div>
     <div class="feature-copy">
       <h2>Make it <em>yours.</em></h2>
-      <p>Match their coat. Put a second pet beside the first. Add a name. Try it on a cap, crewneck or hoodie in four colors.</p>
+      <p>Match their coat. Put a second pet beside the first. Add a name. Try it on any of our ${range.length} pieces, in four colors.</p>
       <a class="cta light" href="${designHash(sample)}">Start with this one ${icon('arrow')}</a>
     </div>
   </section>
   <section class="collection wrap">
-    <div class="group-head"><h2>The first <em>three.</em></h2></div>
-    <div class="product-grid">${card('cap','lab','navy',2)}${card('crew','cat-siamese','wine')}${card('hoodie','dachshund','natural')}</div>
+    <div class="group-head"><h2>The <em>collection.</em></h2></div>
+    <div class="product-grid">${card('cap','lab','navy',2)}${card('crew','cat-siamese','wine')}${card('hoodie','dachshund','natural')}${card('polo','corgi','navy')}${card('beanie','cat-tabby','forest')}${card('tote','frenchie','natural')}</div>
+    <div class="all-pieces"><a class="cta" href="#shop">See all ${range.length} pieces ${icon('arrow')}</a></div>
   </section>
   ${notifyBand()}
   <section class="questions wrap"><h2>Good to <em>know.</em></h2><div>${faqRows(faq.slice(0,4))}${link('faq','All questions')}</div></section>`;
 }
 function notifyBand(){
-  return `<section class="notify"><div class="notify-copy"><h2>Be there on <em>day one.</em></h2><p>${signupOn?'We’ll email you when the shop opens.':'The shop opens with caps, crewnecks and hoodies.'}</p></div>${signup()}</section>`;
+  return `<section class="notify"><div class="notify-copy"><h2>Be there on <em>day one.</em></h2><p>${signupOn?'We’ll email you when the shop opens.':'Pick your breed and your piece now. We’ll have more to share when the shop opens.'}</p></div>${signup()}</section>`;
 }
 function collection(slug='',tone=0){
-  const b=breeds.find(x=>x.slug===slug), mix=['frenchie','cat-mainecoon','golden'], cols=['forest','navy','wine'];
+  const b=breeds.find(x=>x.slug===slug), mix=['frenchie','lab','cat-mainecoon','golden','cat-siamese','shiba','dachshund','corgi','cat-bengal','basset','beagle','husky','cat-tuxedo','borzoi'], cols=['forest','navy','navy','wine','forest','natural','wine','navy','natural','natural','wine','navy','natural','natural'];
   return `<section class="browse wrap">
     ${b?back('breeds','All breeds'):''}
-    ${b?`<div class="group-head">${tile(b.slug,false)}<h1>${b.name}</h1>${b.pattern?'<p>Cat coat pattern</p>':''}</div>`:title('The <em>collection.</em>','Three pieces, four colors, any breed we’ve drawn.')}
+    ${b?`<div class="group-head">${tile(b.slug,false)}<h1>${b.name}</h1>${b.pattern?'<p>Cat coat pattern</p>':''}</div>`:title('The <em>collection.</em>',`${range.length} pieces, four colors, any breed we’ve drawn.`)}
     <div class="switch-dog"><label for="wardrobe">${b?'Change breed':'See it with'}</label>
     <div class="select-wrap"><select id="wardrobe"><option value="">${b?'Mixed breeds':'Choose your breed'}</option>${menuOptions(slug)}</select>${icon('down')}</div></div>
     ${b?`<div id="shared-tones">${tonePicker(b.slug,tone,'all')}</div>`:''}
@@ -230,7 +273,8 @@ const faq=[
   ['Can I add my pet’s name or a second pet?',`Yes. Open any piece to add a name of up to ${NAME_MAX} characters, or put two pets side by side. Names and pairs may change once we’ve stitched samples.`],
   ['Will the finished piece look like the picture?','The pictures are digital mockups. Thread colors, size and fine details may change when we stitch real samples.'],
   ['What will it cost?','We’ll post prices when the shop opens, after we’ve approved samples.'],
-  ['What sizes will you have?','The cap is planned as one adjustable size. We’ll post measurements for the crewneck and hoodie before the shop opens.'],
+  ['What sizes will you have?','The cap is planned as one adjustable size. We’ll post measurements for clothing, socks and the pet bandana before the shop opens.'],
+  ['Is everything embroidered?','Everything made of fabric is planned with an embroidered emblem. The mug and the sticker are printed with a picture of it.'],
   ['How would shipping and returns work?','See <a href="#shipping">shipping and returns</a> for what’s planned.']
 ];
 const faqRows=rows=>rows.map(([q,a])=>`<details name="answers"><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('');
@@ -271,13 +315,14 @@ function detail(){
     <div class="detail-grid">
       <div class="media">
         <div class="frame"></div>
-        <div class="views" role="group" aria-label="Picture">${[['front','Front'],['close','Close-up'],...(d.type==='cap'?[['worn','Worn']]:[])].map(([v,l])=>`<button data-view="${v}" aria-pressed="${view===v}">${l}</button>`).join('')}</div>
+        <div class="views" role="group" aria-label="Picture">${[['front','Front'],['close','Close-up'],...(p.worn?[['worn','Worn']]:[])].map(([v,l])=>`<button data-view="${v}" aria-pressed="${view===v}">${l}</button>`).join('')}</div>
         <p class="fine centered" id="image-note"></p>
       </div>
       <div class="choices">
         <h1>${p.title}</h1>
         <p>${p.copy}</p>
-        ${choice('type',range.map(t=>[t,{cap:'Cap',crew:'Crewneck',hoodie:'Hoodie'}[t]]),d.type)}
+        <div class="pick"><label for="piece">Piece</label></div>
+        <div class="select-wrap"><select id="piece">${range.map(t=>`<option value="${t}" ${t===d.type?'selected':''}>${product[t].menu}</option>`).join('')}</select>${icon('down')}</div>
         <div class="pick"><h2>Color</h2><span data-color-label>${colorName(d.type,d.col)}</span></div>
         ${swatches(d.type,d.col)}
         <div class="pick"><label for="emblem">Your pet</label>${link('request','Request a breed')}</div>
@@ -288,8 +333,8 @@ function detail(){
         <div id="tones2">${d.second?tonePicker(d.second,d.tone2,'second'):''}</div>
         <div class="pick"><label for="pet-name">Name</label><span id="name-left"></span></div>
         <input class="text" id="pet-name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" placeholder="No name" value="${esc(d.name)}">
-        <div class="pair-row">
-          <div><div class="pick"><h2>Placement</h2></div>${choice('place',Object.entries(p.places).map(([k,v])=>[k,v[0]]),d.place)}</div>
+        <div class="${Object.keys(p.places).length>1?'pair-row':''}">
+          ${Object.keys(p.places).length>1?`<div><div class="pick"><h2>Placement</h2></div>${choice('place',Object.entries(p.places).map(([k,v])=>[k,v[0]]),d.place)}</div>`:''}
           <div><div class="pick"><h2>Pose</h2></div>${choice('flip',[['false','As drawn'],['true','Flipped']],d.flip)}</div>
         </div>
         <p id="summary" class="summary" aria-live="polite"></p>
@@ -301,10 +346,10 @@ function detail(){
   </section>`;
 }
 function showMedia(){
-  const d=design;
+  const d=design,p=product[d.type];
   history.replaceState(null,'',location.search+designHash(d));
-  $('.frame').innerHTML=garment(view==='worn'?{...d,col:'natural'}:d,view==='front'?'front':view);
-  $('#image-note').textContent=view==='worn'?'Concept picture on the natural cap.':view==='close'?'Digital close-up, not real stitching yet.':'Digital mockup. Colors and stitching may change.';
+  $('.frame').innerHTML=garment(view==='worn'?{...d,col:d.type==='cap'?'natural':'navy'}:d,view==='front'?'front':view);
+  $('#image-note').textContent=view==='worn'?`Concept picture on the ${d.type==='cap'?'natural cap':'navy polo'}.`:p.printed?`Digital mockup. The ${p.short} is printed, not stitched.`:view==='close'?'Digital close-up, not real stitching yet.':'Digital mockup. Colors and stitching may change.';
   $('#summary').textContent=describe(d)+'.';
   $('#name-left').textContent=d.name?`${NAME_MAX-d.name.length} left`:'Optional';
   $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
@@ -326,8 +371,8 @@ function render(){
     page=detail();
   }
   else if(route==='breed')page=collection(breedBy(slug).slug,+(['1','2'].includes(second)&&second));
-  // Links from the first version of the site: the lookbook, the catalog and the pieces we dropped.
-  else if(['shop','lookbook','catalog','polo','beanie','socks','zip','tee','tote','pants','bandana','set','mug','sticker'].includes(route))page=collection();
+  // Links from the first version of the site: the lookbook and the catalog.
+  else if(['shop','lookbook','catalog'].includes(route))page=collection();
   else if(['faq','shipping','story','request','privacy','notify'].includes(route)){
     let arg='';try{arg=decodeURIComponent(slug||'').slice(0,80);}catch{}
     page=editorial(route,arg);
@@ -409,6 +454,11 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('change',event=>{
   const el=event.target;
   if(el.matches('#wardrobe'))location.hash=el.value?'breed/'+el.value:'shop';
+  if(el.matches('#piece')){
+    const second=['center','side'].includes(design.place), places=Object.keys(product[el.value].places);
+    design={...design,type:el.value,place:second&&places[1]||places[0]};
+    location.hash=designHash(design);
+  }
   if(el.matches('#emblem')){
     design.slug=el.value;design.tone=0;
     $('#tones').innerHTML=tonePicker(design.slug,0,'first');
@@ -457,10 +507,6 @@ document.addEventListener('click',event=>{
       design[d.which==='second'?'tone2':'tone']=+d.tone;
       showMedia();
     }
-  }
-  else if(d.set==='type'){
-    design={...design,type:d.value,place:Object.keys(product[d.value].places)[design.place==='center'||design.place==='side'?1:0]};
-    location.hash=designHash(design);
   }
   else if(d.set){
     design[d.set]=d.set==='flip'?d.value==='true':d.value;
