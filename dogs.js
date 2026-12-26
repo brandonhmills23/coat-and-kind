@@ -56,7 +56,7 @@ const coats={
   "golden": ["Golden", "Cream", "Dark golden", "Light golden", "Red golden"],
   "lab": ["Yellow", "Chocolate", "Black", "Pale cream", "Fox red", "Silver", "Charcoal", "Champagne"],
   "dachshund": ["Black & tan", "Chocolate & tan", "Blue & tan", "Red", "Cream", "Isabella & tan", "Black & cream", "Black dapple", "Piebald", "Brindle"],
-  "frenchie": ["Fawn", "Blue", "Red fawn", "Cream", "Brindle", "Pied", "Black", "Blue fawn", "Chocolate", "Lilac"],
+  "frenchie": ["Fawn", "Blue", "Red fawn", "Cream", "Brindle", "Pied", "Black", "Blue fawn", "Chocolate", "Lilac", "Tuxedo"],
   "goldendoodle": ["Apricot", "Chocolate", "Cream", "Red", "Black", "Café au lait", "Silver", "White", "Merle"],
   "mixed": ["Tan & black", "Black & white", "Brown & white", "Cream", "Red & white", "Brindle", "Tricolor", "Gray & white", "Blue merle", "Golden"],
   "gsd": ["Black & tan", "Black & red", "Black & silver", "Black & cream", "Sable", "Solid black", "White", "Blue & tan", "Liver & tan"],
