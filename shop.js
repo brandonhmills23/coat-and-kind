@@ -111,7 +111,7 @@ const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${lab
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
 // Phones get smaller files from img/phone (made by tools/build-phone-pictures.py).
 const sized = (phone,img)=>`<picture><source media="(max-width:500px)" srcset="${phone}">${img}</picture>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261227b`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261227c`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -163,7 +163,7 @@ function garment(d,mode='',inner=false,first=false){
   const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
   const sew=(slug,tone)=>`<img src="${artURL(slug,tone,close||worn||size>16)}" alt="" ${!mode&&!first?'loading="lazy"':''}>`;
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
-  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261227b`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
+  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261227c`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
   const fabric=mode?picture:sized(`img/phone/${file}`,first?picture.replace('<img','<img fetchpriority="high"'):picture);
   const one=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
@@ -216,7 +216,7 @@ function signup(kind='notify',breed=''){
     ${testing?'<p class="test-note">Test mode. Nothing you type is sent.</p>':''}
     <label for="signup-email">Email address</label>
     <input id="signup-email" name="email" type="email" autocomplete="email" required>
-    <label for="signup-breed">${ask?'Breed or mix to draw':'Your dog or cat’s breed <span>(optional)</span>'}</label>
+    <label for="signup-breed">${ask?'Breed or mix to add':'Your dog or cat’s breed <span>(optional)</span>'}</label>
     <input id="signup-breed" name="breed" maxlength="80" list="breed-names" value="${esc(breed)}" ${ask?'required':''}>
     <datalist id="breed-names">${breeds.map(b=>`<option value="${b.name}">`).join('')}</datalist>
     <button class="cta" type="submit">${ask?'Send my request':'Notify me'}</button>
@@ -237,7 +237,7 @@ function home(){
   </section>`;
   const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    ${sized('img/phone/hero.webp?v=20261227b',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
+    ${sized('img/phone/hero.webp?v=20261227c',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
       <p>Your dog or cat, embroidered small on caps, beanies, polos, hoodies and more. Coming soon.</p>
@@ -259,9 +259,9 @@ function home(){
     <div class="feature-copy">
       <h2>Look <em>closer.</em></h2>
       <p>The stitches follow the coat. Dark tones go down first and lighter hairs cross over them, so the color shifts the way fur does. The eyes and nose are sewn last.</p>
-      <p class="fine">This corgi is drawn from a plan of about 11,000 stitches. It’s a digital picture, not a photo.</p>
+      <p class="fine">This corgi comes from a plan of about 11,000 stitches. It’s a digital picture, not a photo.</p>
     </div>
-    <div class="yours-picture">${sized('img/phone/stitches.webp?v=20261227b',`<img src="img/stitches.webp" alt="Close-up drawing of an embroidered corgi on navy twill, with single threads running along the coat" width="1600" height="1250" loading="lazy">`)}</div>
+    <div class="yours-picture">${sized('img/phone/stitches.webp?v=20261227c',`<img src="img/stitches.webp" alt="Close-up digital picture of an embroidered corgi on navy twill, with single threads running along the coat" width="1600" height="1250" loading="lazy">`)}</div>
   </section>
   <section class="collection wrap">
     <div class="group-head"><h2>The <em>collection.</em></h2></div>
@@ -278,7 +278,7 @@ function collection(slug='',tone=0){
   const b=breeds.find(x=>x.slug===slug), mix=['frenchie','cat-mainecoon','golden','lab','cat-siamese','shiba','dachshund','corgi','cat-bengal','basset','cat-tuxedo','beagle','husky','borzoi'], cols=['forest','wine','navy','natural','rose','sage','gray','natural','natural','khaki','natural','denim','natural','natural'];
   return `<section class="browse wrap">
     ${b?back('breeds','All breeds'):''}
-    ${b?`<div class="group-head">${tile(b.slug,false)}<h1>${b.name}</h1>${b.pattern?'<p>Cat coat pattern</p>':''}</div>`:title('The <em>collection.</em>',`${range.length} pieces, more than 25 colors, any breed we’ve drawn.`)}
+    ${b?`<div class="group-head">${tile(b.slug,false)}<h1>${b.name}</h1>${b.pattern?'<p>Cat coat pattern</p>':''}</div>`:title('The <em>collection.</em>',`${range.length} pieces, more than 25 colors, any breed in the library.`)}
     <div class="switch-dog"><label for="wardrobe">${b?'Change breed':'See it with'}</label>
     <div class="select-wrap"><select id="wardrobe"><option value="">${b?'All breeds':'Choose your breed'}</option>${menuOptions(slug)}</select>${icon('down')}</div></div>
     ${b?`<div id="shared-tones">${tonePicker(b.slug,tone,'all')}</div>`:''}
@@ -307,13 +307,13 @@ function filter(){
   $('#illustrated').hidden=!regular.length;
   $('#patterns').innerHTML=patterns.length?`<h2>Cat coat patterns</h2><div class="library">${patterns.map(breedTile).join('')}</div>${regular.length?'<h2>Breeds</h2>':''}`:'';
   const future=group==='cats'?[]:pending.filter(n=>hit(n+' '+(nickname[n]||'')));
-  $('#future').innerHTML=future.length?`<h2>Still to draw</h2><p>These breeds are on our list but don’t have an emblem yet.</p><div class="pending">${future.map(n=>link('request/'+encodeURIComponent(n),n)).join('')}</div>`:'';
-  $('#results').textContent=matches.length+future.length?'':'We haven’t drawn that one yet. You can request it below.';
+  $('#future').innerHTML=future.length?`<h2>Still to come</h2><p>These breeds are on our list but don’t have an emblem yet.</p><div class="pending">${future.map(n=>link('request/'+encodeURIComponent(n),n)).join('')}</div>`:'';
+  $('#results').textContent=matches.length+future.length?'':'We don’t have that one yet. You can request it below.';
 }
 
 const faq=[
   ['Can I order now?','Not yet. You can try any breed on any piece now, and copy a link to a design you like.'],
-  ['What if my breed isn’t here?',`Tell us through a <a href="#request">breed request</a>. We draw the most requested breeds first, and each new emblem joins the library for everyone.`],
+  ['What if my breed isn’t here?',`Tell us through a <a href="#request">breed request</a>. The most requested breeds come first, and each new emblem joins the library for everyone.`],
   ['Can I add my pet’s name or a second pet?',`Yes. Open any piece to add a name of up to ${NAME_MAX} characters, or put two pets side by side. Names and pairs may change once we’ve stitched samples.`],
   ['Will the finished piece look like the picture?','The pictures are digital mockups. Thread colors, size and fine details may change when we stitch real samples.'],
   ['Will every color be available?','We’re showing every color we’d like to offer. The final list for each piece depends on the fabrics we approve, so some colors may change or come later.'],
@@ -341,12 +341,12 @@ function editorial(route,arg){
       <h1>You’d know them <em>anywhere.</em></h1>
       <p>You know your pet from across the room. It’s the sweep of a tail, the angle of an ear, the way those long legs fold.</p>
       <p>Coat &amp; Tail began with a question: what if the little logo on your favorite sweatshirt were the animal you’d recognize anywhere?</p>
-      <p>So we’re drawing them, breed by breed and coat by coat. There are ${breeds.length} so far.</p>
-      ${link('breeds','See the drawings')}
+      <p>So we’re building a library of them, breed by breed and coat by coat. There are ${breeds.length} so far.</p>
+      ${link('breeds','See the emblems')}
     </div>
   </section>`;
   return `<section class="reading request">${back('breeds','All breeds')}${title('Request a <em>breed.</em>')}
-    <p>Tell us which breed or mix to draw next. We start with the ones people ask for most, and every new emblem joins the library for everyone.</p>
+    <p>Tell us which breed or mix to add next. We start with the ones people ask for most, and every new emblem joins the library for everyone.</p>
     ${signup('request',arg||(lastSearch&&!breeds.some(b=>normalize(b.name)===normalize(lastSearch))?lastSearch:''))}
   </section>`;
 }
@@ -380,7 +380,7 @@ function detail(){
         <input class="text" id="pet-name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" placeholder="No name" value="${esc(d.name)}">
         <div class="${Object.keys(p.places).length>1?'pair-row':''}">
           ${Object.keys(p.places).length>1?`<div><div class="pick"><h2>Placement</h2></div>${choice('place',Object.entries(p.places).map(([k,v])=>[k,v[0]]),d.place)}</div>`:''}
-          <div><div class="pick"><h2>Pose</h2></div>${choice('flip',[['false','As drawn'],['true','Flipped']],d.flip)}</div>
+          <div><div class="pick"><h2>Pose</h2></div>${choice('flip',[['false','As shown'],['true','Flipped']],d.flip)}</div>
         </div>
         <p id="summary" class="summary" aria-live="polite"></p>
         ${signupOn?`<a class="cta wide-cta" href="#notify">Notify me when it’s ready ${icon('arrow')}</a>`:''}
@@ -454,7 +454,7 @@ async function submitSignup(form){
   const wrong=[email,breed].find(f=>!f.checkValidity());
   if(wrong){
     wrong.setAttribute('aria-invalid','true');wrong.focus();
-    say(wrong===email?'Enter an email address, like name@example.com.':'Tell us which breed or mix to draw.',true);
+    say(wrong===email?'Enter an email address, like name@example.com.':'Tell us which breed or mix to add.',true);
     return;
   }
   if(testing){say('Test mode: this form works, but nothing was sent.');return;}
