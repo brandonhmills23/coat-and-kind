@@ -139,7 +139,7 @@ function groupPage(kind){
   const list=pages.filter(p=>p.kind===kind).sort((a,b)=>a.name.localeCompare(b.name)),k=kind.toLowerCase();
   const plain=list.filter(p=>!p.pattern),patterns=list.filter(p=>p.pattern);
   const grid=l=>`<div class="library">${l.map((p,i)=>tile(p,i>9)).join('')}</div>`;
-  const intro=kind==='Dog'?`${plain.length} dogs so far, from Labs and doodles to the borzoi. Each one is drawn around the thing that gives the breed away, then colored to match real coats.`
+  const intro=kind==='Dog'?`${plain.length} dogs so far, from Labs and doodles to the borzoi. Each one is built around the thing that gives the breed away, then colored to match real coats.`
     :`${plain.length} cat breeds and ${patterns.length} coat patterns. If your cat is a one-off from the shelter, start with the patterns.`;
   return page({
     url:groupURL(kind),image:'/img/share.jpg',
