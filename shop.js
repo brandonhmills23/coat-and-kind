@@ -123,8 +123,21 @@ const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
 // Phones get smaller files from img/phone (made by tools/build-phone-pictures.py).
+// Close-up faces: digital pictures, not photos. Breed, then what the picture shows.
+const closeUps = {
+  pug:['Pug','a fawn Pug in thread on burgundy cloth, with stitches following each wrinkle'],
+  golden:['Golden Retriever','a Golden Retriever in thread on navy cloth, with light and dark gold stitches crossing'],
+  frenchie:['French Bulldog','a tuxedo French Bulldog in thread on natural cloth, with gray stitches marking the folds'],
+  corgi:['Pembroke Welsh Corgi','a red and white Corgi in thread on green cloth, with a white blaze between the eyes'],
+  schnauzer:['Miniature Schnauzer','a white Miniature Schnauzer in thread on navy cloth, with long stitches in the brows and beard'],
+  dachshund:['Dachshund','a black and tan Dachshund in thread on natural cloth, with a tan spot over each eye'],
+  lab:['Labrador Retriever','a yellow Labrador Retriever in thread on green cloth, with short stitches along the ear'],
+  'cat-tuxedo':['Tuxedo Cat','a black and white Tuxedo Cat in thread on green cloth, with green eyes']
+};
+const facePicture = slug=>sized(`img/phone/close/${slug}.webp`,`<img src="img/close/${slug}.webp" alt="Close-up digital picture of ${closeUps[slug][1]}" width="1240" height="1240" loading="lazy">`);
+const faceNote = slug=>`This is a digital picture of ${closeUps[slug][1].split(' in thread')[0]}, not a photo. We haven’t stitched samples yet. The sewn version is small, so its stitches will be simpler than this. ${link('breed/'+slug,'See the '+closeUps[slug][0])}`;
 const sized = (phone,img)=>`<picture><source media="(max-width:500px)" srcset="${phone}">${img}</picture>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231h`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231i`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -176,7 +189,7 @@ function garment(d,mode='',inner=false,first=false){
   const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
   const sew=(slug,tone)=>`<img src="${artURL(slug,headOn(d.type,slug,tone)?tone+'-head':tone,close||worn||size>16)}" alt="" ${!mode&&!first?'loading="lazy"':''}>`;
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
-  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231h`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
+  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231i`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
   const fabric=mode?picture:sized(`img/phone/${file}`,first?picture.replace('<img','<img fetchpriority="high"'):picture);
   const one=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
@@ -255,7 +268,7 @@ function home(){
   </section>`;
   const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    ${sized('img/phone/hero.webp?v=20261231h',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
+    ${sized('img/phone/hero.webp?v=20261231i',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
       <p>Your dog or cat, embroidered small on caps, beanies, polos, hoodies and more. Coming soon.</p>
@@ -277,9 +290,10 @@ function home(){
     <div class="feature-copy">
       <h2>Look <em>closer.</em></h2>
       <p>The stitches follow the coat. Dark tones go down first and lighter hairs cross over them, so the color shifts the way fur does. The eyes and nose are sewn last.</p>
-      <p class="fine">This is a digital picture of a white Miniature Schnauzer, not a photo. We haven’t stitched samples yet. The sewn version is small, so its stitches will be simpler than this.</p>
+      <div class="faces" role="group" aria-label="Choose a face to look at">${Object.entries(closeUps).map(([slug,[name]],i)=>`<button type="button" data-face="${slug}" aria-pressed="${!i}" aria-label="${name}" title="${name}"><img src="img/close/${slug}-small.webp" alt="" width="160" height="160" loading="lazy"></button>`).join('')}</div>
+      <p class="fine" id="face-note" aria-live="polite">${faceNote(Object.keys(closeUps)[0])}</p>
     </div>
-    <div class="yours-picture">${sized('img/phone/stitches.webp?v=20261231h',`<img src="img/stitches.webp" alt="Close-up digital picture of a white Miniature Schnauzer in thread on navy twill, with single stitches following the brows, beard and coat" width="1600" height="1250" loading="lazy">`)}</div>
+    <div class="yours-picture" id="face">${facePicture(Object.keys(closeUps)[0])}</div>
   </section>
   <section class="collection wrap">
     <div class="group-head"><h2>The <em>collection.</em></h2></div>
@@ -541,6 +555,11 @@ document.addEventListener('change',event=>{
   }
 });
 document.addEventListener('click',event=>{
+  const face=event.target.closest('[data-face]');
+  if(face){
+    document.querySelectorAll('[data-face]').forEach(b=>b.setAttribute('aria-pressed',b===face));
+    $('#face').innerHTML=facePicture(face.dataset.face).replace(' loading="lazy"','');$('#face-note').innerHTML=faceNote(face.dataset.face);return;
+  }
   if(event.target===drawer&&event.clientX>drawer.getBoundingClientRect().right){drawer.close();return;}
   const a=event.target.closest('a');
   if(a){
