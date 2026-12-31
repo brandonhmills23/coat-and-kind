@@ -15,7 +15,11 @@ hero = Image.open(img / 'hero.webp').convert('RGB')
 left = round((hero.width - 1064) * .73)
 hero.crop((left, 0, left + 1064, hero.height)).save(out / 'hero.webp', quality=74, method=6)
 
-Image.open(img / 'stitches.webp').convert('RGB').resize((960, 750), Image.LANCZOS).save(out / 'stitches.webp', quality=72, method=6)
+# Close-up faces on the home page and breed pages.
+(out / 'close').mkdir(exist_ok=True)
+for f in sorted((img / 'close').glob('*.webp')):
+    if not f.stem.endswith('-small'):
+        Image.open(f).convert('RGB').resize((800, 800), Image.LANCZOS).save(out / 'close' / f.name, quality=68, method=6)
 
 # Product pictures on cards. Product pages and close-ups keep the full size.
 for f in sorted((img / 'studio').glob('*.webp')):

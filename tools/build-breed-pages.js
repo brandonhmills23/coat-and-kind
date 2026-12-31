@@ -20,8 +20,8 @@ const stub=new Proxy(function(){},{
 const box=vm.createContext({document:stub,window:stub,matchMedia:stub,history:stub,navigator:stub,location:{hash:'',search:'',href:''},URLSearchParams,console});
 const files=[...read('index.html').matchAll(/<script src="([\w-]+\.js)/g)].map(m=>m[1]);
 const scripts=files.map(read).join('\n').replace(/^render\(\);\s*$/m,''); // define everything, draw nothing
-vm.runInContext(scripts+'\n;globalThis.shop={breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder,wear};',box);
-const {breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder,wear}=box.shop;
+vm.runInContext(scripts+'\n;globalThis.shop={breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder,wear,closeUps,facePicture};',box);
+const {breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder,wear,closeUps,facePicture}=box.shop;
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const version=f=>f+'?v='+crypto.createHash('sha1').update(read(f)).digest('hex').slice(0,8);
@@ -115,6 +115,7 @@ function related(p){
   return [...new Set([...near,...same.slice(start),...same])].slice(0,6);
 }
 const note=t=>t?`\n    <p class="row-note">${esc(t)}</p>`:'';
+const closeUp=p=>closeUps[p.slug]?`    <div class="close-up"><div>${rooted(facePicture(p.slug))}</div><div><h2>Look <em>closer.</em></h2><p>The stitches follow the coat. Dark tones go down first and lighter hairs cross over them, so the color shifts the way fur does.</p><p class="fine">This is a digital picture, not a photo. We haven’t stitched samples yet. The sewn version is small, so its stitches will be simpler than this.</p></div></div>\n`:'';
 function breedPage(p){
   const lower=c=>c.toLowerCase(),n=p.coats.length;
   const list=n>1?p.coats.slice(0,-1).map(lower).join(', ')+' and '+lower(p.coats[n-1]):lower(p.coats[0]);
@@ -135,7 +136,7 @@ function breedPage(p){
     </div>
     <h2 class="row-title">${n>1?'Pick their':'Their'} <em>coat.</em></h2>${note(p.coatNote)}
     <div class="coat-row">${p.order.map(i=>[p.coats[i],i]).map(([c,i])=>`<a href="${tool(p,'cap',i)}"><img src="/${artURL(p.slug,i)}" alt="${esc(p.name)} emblem in ${esc(lower(c))}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div>
-    <h2 class="row-title">See it on the <em>pieces.</em></h2>${note(p.pieceNote)}
+${closeUp(p)}    <h2 class="row-title">See it on the <em>pieces.</em></h2>${note(p.pieceNote)}
     <div class="product-grid">${cards}</div>
     <div class="all-pieces"><a class="cta" href="/#breed/${p.slug}">See all ${Object.keys(product).length} pieces ${icon('arrow')}</a></div>
     <h2 class="row-title">More ${p.kind.toLowerCase()}s to <em>meet.</em></h2>
