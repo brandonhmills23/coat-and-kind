@@ -110,14 +110,18 @@ const firstTone = slug=>lead[slug]||0;
 const coatOrder = slug=>[firstTone(slug),...coats[slug].map((_,i)=>i).filter(i=>i!==firstTone(slug))];
 const toneFor = (slug,value)=>/^\d\d?$/.test(value)&&value<coats[slug].length?+value:firstTone(slug);
 // Hats have little room, so these breeds are shown there as a head. The white pug still has its earlier picture, whole dog only.
-const headOn = (type,slug,tone)=>['cap','beanie'].includes(type)&&['frenchie','schnauzer','corgi','golden','lab','pug','dachshund','cat-tuxedo'].includes(slug)&&!(slug==='pug'&&+tone===4);
+const headOn = (type,slug,tone)=>['cap','beanie'].includes(type)&&['frenchie','schnauzer','corgi','golden','lab','pug','dachshund','cat-tuxedo','rottweiler','yorkie','boxer','shihtzu','aussie','gsp','canecorso','mixed','pitbull','cattledog','maltese','greatdane','dalmatian','cocker','havanese','westie','springer','sheltie','bichon','jackrussell'].includes(slug)&&!(slug==='pug'&&+tone===4);
 // Pictures never open on a garment color the coat would disappear into. Shoppers can still pick it.
 const wear = (type,slug,tone,col)=>{
   const coat=`${slug}-${tone}`, dark=['frenchie-4','frenchie-6','frenchie-10','schnauzer-3','schnauzer-4','lab-2','lab-6','pug-3','pug-5','dachshund-0','dachshund-6','dachshund-9','cat-tuxedo-0','cat-tuxedo-6','shihtzu-8','aussie-2','aussie-4','gsp-4','canecorso-1','canecorso-4','mixed-1','mixed-6','pitbull-1','pitbull-5','pitbull-8','greatdane-1','cocker-1','cocker-9','havanese-5','sheltie-2','sheltie-4','rottweiler-0','rottweiler-1','rottweiler-2'].includes(coat);
-  if(dark&&['black','navy','charcoal'].includes(col))return 'natural';
+  // On hats only the head shows, and these coats have a dark head on a lighter body.
+  const darkHead=headOn(type,slug,tone)&&(slug==='gsp'||['aussie-5','boxer-4','canecorso-0','canecorso-3','canecorso-5','canecorso-7','cocker-3','cocker-10','dachshund-1','frenchie-8','havanese-9','jackrussell-2','jackrussell-5','jackrussell-9','lab-1','mixed-2','pitbull-7','sheltie-1','springer-1','springer-2','springer-3'].includes(coat));
+  if((dark||darkHead)&&['black','navy','charcoal','forest'].includes(col))return 'natural';
   if(['schnauzer-5','frenchie-3','frenchie-5','frenchie-9','golden-1','lab-3','pug-4','dachshund-4','dachshund-8','boxer-5','shihtzu-9','pitbull-9','maltese-0','maltese-1','cocker-4','havanese-3','havanese-4','havanese-6','westie-0','bichon-0','bichon-1','mixed-3','jackrussell-7','jackrussell-8','jackrussell-9','dalmatian-2'].includes(coat)&&['white','ivory','gray','natural'].includes(col))return 'navy';
   return col;
 };
+// These coats differ only on the body, so their heads match on a hat.
+const sameHead = (type,slug,tone)=>headOn(type,slug,tone)&&({gsp:[[0,5],[1,4,6]],yorkie:[[0,1]],jackrussell:[[0,7]]}[slug]||[]).some(g=>g.includes(+tone));
 const artURL = (slug,tone,large)=>`img/coats/${large?'':'small/'}${slug}-${tone}.webp`;
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${label} ${icon('arrow')}</a>`;
@@ -137,7 +141,7 @@ const closeUps = {
 const facePicture = slug=>sized(`img/phone/close/${slug}.webp`,`<img src="img/close/${slug}.webp" alt="Close-up digital picture of ${closeUps[slug][1]}" width="1240" height="1240" loading="lazy">`);
 const faceNote = slug=>`This is a digital picture of ${closeUps[slug][1].split(' in thread')[0]}, not a photo. We haven’t stitched samples yet. The sewn version is small, so its stitches will be simpler than this. ${link('breed/'+slug,'See the '+closeUps[slug][0])}`;
 const sized = (phone,img)=>`<picture><source media="(max-width:500px)" srcset="${phone}">${img}</picture>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231k`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231m`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -156,8 +160,8 @@ function readDesign(type,parts,query){
   const q=new URLSearchParams(query);
   const [slug,col,tone]=parts;
   const [second,tone2]=(q.get('with')||'').split('.');
-  const known=breeds.some(b=>b.slug===second), pick=breedBy(slug).slug;
-  return {type, slug:pick, col:colorsFor(type).includes(col)?col:Object.hasOwn(dyes,col)?'natural':'navy', tone:toneFor(pick,tone),
+  const known=breeds.some(b=>b.slug===second), pick=breedBy(slug).slug, coat=toneFor(pick,tone);
+  return {type, slug:pick, col:colorsFor(type).includes(col)?col:Object.hasOwn(dyes,col)?'natural':wear(type,pick,coat,'navy'), tone:coat,
     place:Object.hasOwn(product[type].places,q.get('place'))?q.get('place'):Object.keys(product[type].places)[0],
     flip:q.get('flip')==='1', name:cleanName(q.get('name')||'').trim(), second:known?second:'', tone2:known?toneFor(second,tone2):0};
 }
@@ -189,7 +193,7 @@ function garment(d,mode='',inner=false,first=false){
   const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
   const sew=(slug,tone)=>`<img src="${artURL(slug,headOn(d.type,slug,tone)?tone+'-head':tone,close||worn||size>16)}" alt="" ${!mode&&!first?'loading="lazy"':''}>`;
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
-  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231k`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
+  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231m`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
   const fabric=mode?picture:sized(`img/phone/${file}`,first?picture.replace('<img','<img fetchpriority="high"'):picture);
   const one=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
@@ -268,7 +272,7 @@ function home(){
   </section>`;
   const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    ${sized('img/phone/hero.webp?v=20261231k',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
+    ${sized('img/phone/hero.webp?v=20261231m',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
       <p>Your dog or cat, embroidered small on caps, beanies, polos, hoodies and more. Coming soon.</p>
@@ -425,11 +429,20 @@ function detail(){
     </div>
   </section>`;
 }
+// Until the shopper picks a garment color, it follows the coat, so a dark dog never lands on a dark hat.
+let startColor='navy', pickedColor=false;
+const pressColor=(holder,col)=>$$('[data-color]',holder).forEach(el=>el.setAttribute('aria-pressed',el.dataset.color===col));
+function fitColor(){
+  if(pickedColor)return;
+  design.col=wear(design.type,design.slug,design.tone,startColor);
+  pressColor($('.choices'),design.col);
+  $('[data-color-label]').textContent=colorName(design.type,design.col);
+}
 function showMedia(){
   const d=design,p=product[d.type];
   history.replaceState(null,'',location.search+designHash(d));
   $('.frame').innerHTML=garment(view==='worn'?{...d,col:d.type==='cap'?'natural':'navy'}:d,view==='front'?'front':view);
-  $('#image-note').textContent=view==='worn'?`Concept picture on the ${d.type==='cap'?'natural cap':'navy polo'}.`:p.printed?`Digital mockup. The ${p.short} is printed, not stitched.`:view==='close'?'Digital close-up, not real stitching yet.':`Digital mockup. ${headOn(d.type,d.slug,d.tone)?'Hats show the head, so the face stays clear. ':''}Colors and stitching may change.`;
+  $('#image-note').textContent=view==='worn'?`Concept picture on the ${d.type==='cap'?'natural cap':'navy polo'}.`:p.printed?`Digital mockup. The ${p.short} is printed, not stitched.`:view==='close'?'Digital close-up, not real stitching yet.':`Digital mockup. ${headOn(d.type,d.slug,d.tone)?'Hats show the head, so the face stays clear. '+(sameHead(d.type,d.slug,d.tone)?'Some coats share a head, because they differ only on the body. ':''):''}Colors and stitching may change.`;
   $('#summary').textContent=describe(d)+'.';
   $('#ask').innerHTML=askFor(d.slug,d.tone);
   $('#name-left').textContent=d.name?`${NAME_MAX-d.name.length} left`:'Optional';
@@ -447,7 +460,9 @@ function render(){
   if(route==='breeds'||route==='search')page=browse();
   else if(route==='cats'||route==='dogs')page=browse(route);
   else if(range.includes(route)){
+    const last=design.col;
     design=readDesign(route,parts,query);
+    pickedColor=pickedColor&&design.col===last;startColor=design.col;
     view='front';
     page=detail();
   }
@@ -476,6 +491,10 @@ function openMenu(){
 }
 function updateCard(holder){
   const type=holder.dataset.type,slug=holder.dataset.slug,tone=+holder.dataset.selected;
+  const now=$('[data-color][aria-pressed=true]',holder).dataset.color;
+  if(!holder.dataset.start)holder.dataset.start=now;
+  const fit=holder.dataset.picked?now:wear(type,slug,tone,holder.dataset.start);
+  if($(`[data-color="${fit}"]`,holder))pressColor(holder,fit);
   const d={...blank,type,slug,tone,col:$('[data-color][aria-pressed=true]',holder).dataset.color};
   if(!$(`[data-coat="${tone}"]`,holder))$('.coat-icons',holder).outerHTML=coatIcons(slug,tone,designHash(d));
   $$('a',holder).forEach(a=>a.href=designHash(d));
@@ -546,6 +565,7 @@ document.addEventListener('change',event=>{
     $('#tones').innerHTML=tonePicker(design.slug,design.tone,'first');
     $('#back').href='#breed/'+design.slug;
     $('#back span').textContent=breedBy(design.slug).name;
+    fitColor();
     showMedia();
   }
   if(el.matches('#second')){
@@ -576,9 +596,9 @@ document.addEventListener('click',event=>{
   else if(d.color){
     const holder=btn.closest('.product-card,.choices');
     $$('[data-color]',holder).forEach(el=>el.setAttribute('aria-pressed',el===btn));
-    if(holder.matches('.product-card'))updateCard(holder);
+    if(holder.matches('.product-card')){holder.dataset.picked='1';updateCard(holder);}
     else{
-      design.col=d.color;
+      design.col=d.color;pickedColor=true;
       $('[data-color-label]').textContent=colorName(design.type,design.col);
       if(view==='worn')view='front';
       showMedia();
@@ -594,6 +614,7 @@ document.addEventListener('click',event=>{
       history.replaceState(null,'',`${location.search}#breed/${$('#wardrobe').value}/${d.tone}`);
     }else{
       design[d.which==='second'?'tone2':'tone']=+d.tone;
+      fitColor();
       showMedia();
     }
   }
