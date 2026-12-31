@@ -61,7 +61,7 @@ const coats={
   "goldendoodle": ["Apricot", "Chocolate", "Cream", "Red", "Black", "Café au lait", "Silver", "White", "Merle"],
   "mixed": ["Tan & black", "Black & white", "Brown & white", "Cream", "Red & white", "Brindle", "Tricolor", "Gray & white", "Blue merle", "Golden"],
   "gsd": ["Black & tan", "Black & red", "Black & silver", "Black & cream", "Sable", "Solid black", "White", "Blue & tan", "Liver & tan"],
-  "corgi": ["Red", "Sable", "Fawn", "Red-headed tricolor", "Black & tan", "Deep red"],
+  "corgi": ["Red", "Sable", "Fawn", "Red-headed tricolor", "Black-headed tricolor", "Deep red"],
   "pug": ["Fawn", "Silver fawn", "Apricot fawn", "Black", "White", "Brindle"],
   "doberman": ["Black & rust", "Red & rust", "Blue & rust", "Fawn & rust"],
   "berner": ["Tricolor"],
