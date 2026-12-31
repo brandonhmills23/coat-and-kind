@@ -2,7 +2,7 @@
 // Coat colors match img/coats/<file name>-0, -1, -2 and so on. Add new ones at the end.
 const cats=[
   ["cat-tabby", "Tabby", ["Orange", "Silver", "Brown", "Cream", "Blue", "Charcoal", "Chocolate"], true],
-  ["cat-tuxedo", "Tuxedo", ["Black & white", "Blue & white", "Chocolate & white", "Red & white", "Cream & white", "Lilac & white", "Smoke & white", "Brown tabby & white"], true],
+  ["cat-tuxedo", "Tuxedo", ["Black & white", "Blue & white", "Chocolate & white", "Orange & white", "Cream & white", "Lilac & white", "Smoke & white", "Brown tabby & white"], true],
   ["cat-black", "Black Cat", ["Black"], true],
   ["cat-mainecoon", "Maine Coon", ["Brown tabby", "Silver tabby", "Red tabby", "Blue tabby", "Cream tabby", "Black", "White", "Black smoke", "Blue", "Tortoiseshell"], false],
   ["cat-ragdoll", "Ragdoll", ["Seal bicolor", "Blue bicolor", "Lilac bicolor", "Chocolate bicolor", "Red bicolor", "Cream bicolor", "Seal lynx bicolor", "Seal tortie bicolor"], false],
