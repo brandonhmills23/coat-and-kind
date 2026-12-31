@@ -19,8 +19,8 @@ const stub=new Proxy(function(){},{
 const box=vm.createContext({document:stub,window:stub,matchMedia:stub,history:stub,navigator:stub,location:{hash:'',search:'',href:''},URLSearchParams,console});
 const files=[...read('index.html').matchAll(/<script src="([\w-]+\.js)/g)].map(m=>m[1]);
 const scripts=files.map(read).join('\n').replace(/^render\(\);\s*$/m,''); // define everything, draw nothing
-vm.runInContext(scripts+'\n;globalThis.shop={breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder};',box);
-const {breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder}=box.shop;
+vm.runInContext(scripts+'\n;globalThis.shop={breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder,wear};',box);
+const {breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder,wear}=box.shop;
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const version=f=>f+'?v='+crypto.createHash('sha1').update(read(f)).digest('hex').slice(0,8);
@@ -97,7 +97,7 @@ function page({url,title,description,image,crumbs,main}){
 }
 
 const tile=(p,lazy=true)=>`<a class="breed-tile" href="${p.url}"><img src="/img/tiles/${p.slug}.webp" alt="" ${lazy?'loading="lazy"':''}><span>${esc(p.kind==='Cat'&&!p.pattern?p.name.replace(/(?<!Forest) Cat$/,''):p.name)}</span></a>`;
-const tool=(p,type,tone,col='navy')=>'/'+designHash({...blank,type,slug:p.slug,col,tone});
+const tool=(p,type,tone,col='navy')=>'/'+designHash({...blank,type,slug:p.slug,col:wear(type,p.slug,tone,col),tone});
 // The pieces shown on each breed page, with a color that suits it.
 const shown=[['cap','navy'],['beanie','wine'],['polo','navy'],['hoodie','natural'],['crew','forest'],['tote','natural']].filter(([t])=>product[t]);
 
@@ -111,7 +111,7 @@ function breedPage(p){
   const lower=c=>c.toLowerCase(),n=p.coats.length;
   const list=n>1?p.coats.slice(0,-1).map(lower).join(', ')+' and '+lower(p.coats[n-1]):lower(p.coats[0]);
   const cards=shown.map(([type,col])=>{
-    const d={...blank,type,slug:p.slug,col,tone:p.lead};
+    const d={...blank,type,slug:p.slug,col:wear(type,p.slug,p.lead,col),tone:p.lead};
     return `<article class="product-card"><a href="/${designHash(d)}"><div class="still">${rooted(garment(d))}<small>Mockup</small></div><h3>${product[type].title}</h3></a><p class="breed-caption">${esc(product[type].copy)}</p></article>`;
   }).join('');
   return page({
@@ -122,7 +122,7 @@ function breedPage(p){
     main:`<section class="browse wrap breed-page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="${groupURL(p.kind)}">${p.kind}s</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
     <div class="breed-intro">
-      <img src="/${artURL(p.slug,p.lead,true)}" alt="${esc(p.name)} emblem, ${lower(p.coats[p.lead])}, stitched-look artwork" fetchpriority="high">
+      <div class="still"><img src="/${artURL(p.slug,p.lead,true)}" alt="${esc(p.name)} emblem, ${lower(p.coats[p.lead])}, digital mockup" fetchpriority="high"><small>Mockup</small></div>
       <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',p.lead,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p></div>
     </div>
     <h2 class="row-title">${n>1?'Pick their':'Their'} <em>coat.</em></h2>
