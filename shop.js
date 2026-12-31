@@ -124,7 +124,7 @@ const link = (href,label,kind='more')=>`<a href="#${href}" class="${kind}">${lab
 const photo = (url,alt,cls='',lazy=true)=>`<img class="${cls}" src="${url}" alt="${alt}" ${lazy?'loading="lazy"':''}>`;
 // Phones get smaller files from img/phone (made by tools/build-phone-pictures.py).
 const sized = (phone,img)=>`<picture><source media="(max-width:500px)" srcset="${phone}">${img}</picture>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231g`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231h`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -176,7 +176,7 @@ function garment(d,mode='',inner=false,first=false){
   const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
   const sew=(slug,tone)=>`<img src="${artURL(slug,headOn(d.type,slug,tone)?tone+'-head':tone,close||worn||size>16)}" alt="" ${!mode&&!first?'loading="lazy"':''}>`;
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
-  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231g`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
+  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231h`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
   const fabric=mode?picture:sized(`img/phone/${file}`,first?picture.replace('<img','<img fetchpriority="high"'):picture);
   const one=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
@@ -223,9 +223,13 @@ const drawnNames=new Set(breeds.map(b=>b.name));
 const pending=["Bedlington Terrier","Brussels Griffon","Cockapoo","Greyhound","Italian Greyhound","Mudi","Nova Scotia Duck Tolling Retriever","Otterhound","Puli","Samoyed","Schipperke","Wirehaired Pointing Griffon"].filter(n=>!drawnNames.has(n));
 const nickname={'Nova Scotia Duck Tolling Retriever':'toller'};
 
+const EMAIL='hello@coatandtail.com';
+const mail=(subject,text=EMAIL,attr='')=>`<a class="mail" ${attr} href="mailto:${EMAIL}?subject=${encodeURIComponent('Coat & Tail: '+subject)}">${text}</a>`;
+// The breed and coat go in the subject, so nobody has to type them.
+const askFor=(slug,tone)=>{const b=breedBy(slug);return `Want this breed first? ${mail(b.name+(coats[slug].length>1?', '+coats[slug][tone].toLowerCase():''),'Email us')} at ${EMAIL}.`;};
 function signup(kind='notify',breed=''){
   const ask=kind==='request';
-  if(!signupOn)return `<div class="signup-off"><p><strong>The email list opens soon.</strong> ${ask?'That’s where you’ll be able to ask for a breed. Until then, there’s nothing to fill in here.':'We’re not taking orders or email addresses yet. When we are, you’ll sign up right here.'}</p></div>`;
+  if(!signupOn)return `<div class="signup-off"><p>${ask?`<strong>Email us the breed or mix you’d like.</strong> Write to ${mail(breed?'please add the '+breed:'a breed request')}. A photo helps if your pet is one of a kind.`:`<strong>We’re not taking orders yet.</strong> Missing your breed, or have a question? Write to ${mail('a breed request')}.`}</p></div>`;
   return `<form class="signup-form" data-kind="${kind}" novalidate>
     ${testing?'<p class="test-note">Test mode. Nothing you type is sent.</p>':''}
     <label for="signup-email">Email address</label>
@@ -251,7 +255,7 @@ function home(){
   </section>`;
   const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    ${sized('img/phone/hero.webp?v=20261231g',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
+    ${sized('img/phone/hero.webp?v=20261231h',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
       <p>Your dog or cat, embroidered small on caps, beanies, polos, hoodies and more. Coming soon.</p>
@@ -275,7 +279,7 @@ function home(){
       <p>The stitches follow the coat. Dark tones go down first and lighter hairs cross over them, so the color shifts the way fur does. The eyes and nose are sewn last.</p>
       <p class="fine">This is a digital picture of a white Miniature Schnauzer, not a photo. We haven’t stitched samples yet. The sewn version is small, so its stitches will be simpler than this.</p>
     </div>
-    <div class="yours-picture">${sized('img/phone/stitches.webp?v=20261231g',`<img src="img/stitches.webp" alt="Close-up digital picture of a white Miniature Schnauzer in thread on navy twill, with single stitches following the brows, beard and coat" width="1600" height="1250" loading="lazy">`)}</div>
+    <div class="yours-picture">${sized('img/phone/stitches.webp?v=20261231h',`<img src="img/stitches.webp" alt="Close-up digital picture of a white Miniature Schnauzer in thread on navy twill, with single stitches following the brows, beard and coat" width="1600" height="1250" loading="lazy">`)}</div>
   </section>
   <section class="collection wrap">
     <div class="group-head"><h2>The <em>collection.</em></h2></div>
@@ -297,6 +301,7 @@ function collection(slug='',tone=firstTone(slug)){
     <div class="select-wrap"><select id="wardrobe"><option value="">${b?'All breeds':'Choose your breed'}</option>${menuOptions(slug)}</select>${icon('down')}</div></div>
     ${b?`<div id="shared-tones">${tonePicker(b.slug,tone,'all')}</div>`:''}
     <div class="product-grid">${range.map((t,i)=>card(t,b?.slug||mix[i],cols[i],b?tone:undefined,i===0)).join('')}</div>
+    ${b?`<p class="ask centered">${askFor(b.slug,tone)}</p>`:''}
     <div class="request-row">Can’t find your breed or mix? ${link('request','Request a breed')}</div>
   </section>`;
 }
@@ -348,7 +353,8 @@ function editorial(route,arg){
   if(route==='privacy')return `<section class="reading">${title('Privacy')}
     <p>This site doesn’t use cookies, ads or visitor tracking. The designs you try stay in your browser and in the page address.</p>
     <p>The site is hosted on GitHub Pages, which may log visitors’ IP addresses for security.</p>
-    ${signupOn?'<h2>If you join the email list</h2><p>We keep the email address and breed you give us with our email service, and use them only to write to you about Coat &amp; Tail. Every email has an unsubscribe link. We don’t sell or share your address.</p>':'<p>We don’t collect email addresses yet. We’ll update this page before we do.</p>'}</section>`;
+    ${signupOn?'<h2>If you join the email list</h2><p>We keep the email address and breed you give us with our email service, and use them only to write to you about Coat &amp; Tail. Every email has an unsubscribe link. We don’t sell or share your address.</p>':'<p>There’s no email list yet. We’ll update this page before we start one.</p>'}
+    <h2>If you email us</h2><p>We use your message and address to answer you. We won’t add you to a mailing list or share your address.</p></section>`;
   if(route==='story')return `<section class="feature story">
     <div class="scene story-emblems" aria-hidden="true">${['corgi-0','cat-mainecoon-0','dachshund-0','basset-0','cat-siamese-0','frenchie-10','borzoi-0','cat-tuxedo-0','shiba-0'].map(s=>`<img src="img/coats/${s}.webp" alt="">`).join('')}</div>
     <div class="feature-copy">
@@ -400,6 +406,7 @@ function detail(){
         ${signupOn?`<a class="cta wide-cta" href="#notify">Notify me when it’s ready ${icon('arrow')}</a>`:''}
         <button class="${signupOn?'line copy':'cta wide-cta'}" id="copy">Copy a link to this design</button>
         <p class="fine" id="copy-status" role="status">${signupOn?'':'Not for sale yet. The link brings this design back.'}</p>
+        <p class="ask" id="ask"></p>
       </div>
     </div>
   </section>`;
@@ -410,6 +417,7 @@ function showMedia(){
   $('.frame').innerHTML=garment(view==='worn'?{...d,col:d.type==='cap'?'natural':'navy'}:d,view==='front'?'front':view);
   $('#image-note').textContent=view==='worn'?`Concept picture on the ${d.type==='cap'?'natural cap':'navy polo'}.`:p.printed?`Digital mockup. The ${p.short} is printed, not stitched.`:view==='close'?'Digital close-up, not real stitching yet.':`Digital mockup. ${headOn(d.type,d.slug,d.tone)?'Hats show the head, so the face stays clear. ':''}Colors and stitching may change.`;
   $('#summary').textContent=describe(d)+'.';
+  $('#ask').innerHTML=askFor(d.slug,d.tone);
   $('#name-left').textContent=d.name?`${NAME_MAX-d.name.length} left`:'Optional';
   $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
 }
@@ -562,6 +570,7 @@ document.addEventListener('click',event=>{
     press(`[data-which="${d.which}"]`,btn);
     if(d.which==='all'){
       $$('.product-card').forEach(el=>{el.dataset.selected=d.tone;updateCard(el);});
+      $('.ask').innerHTML=askFor($('#wardrobe').value,+d.tone);
       history.replaceState(null,'',`${location.search}#breed/${$('#wardrobe').value}/${d.tone}`);
     }else{
       design[d.which==='second'?'tone2':'tone']=+d.tone;

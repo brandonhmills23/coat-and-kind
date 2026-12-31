@@ -123,7 +123,7 @@ function breedPage(p){
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="${groupURL(p.kind)}">${p.kind}s</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
     <div class="breed-intro">
       <div class="still"><img src="/${artURL(p.slug,p.lead,true)}" alt="${esc(p.name)} emblem, ${lower(p.coats[p.lead])}, digital mockup" fetchpriority="high"><small>Mockup</small></div>
-      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',p.lead,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p></div>
+      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',p.lead,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p><p class="ask">Want this breed first? <a class="mail" href="mailto:hello@coatandtail.com?subject=${encodeURIComponent('Coat & Tail: '+p.name+(n>1?', '+lower(p.coats[p.lead]):''))}">Email us</a> at hello@coatandtail.com.</p></div>
     </div>
     <h2 class="row-title">${n>1?'Pick their':'Their'} <em>coat.</em></h2>
     <div class="coat-row">${p.order.map(i=>[p.coats[i],i]).map(([c,i])=>`<a href="${tool(p,'cap',i)}"><img src="/${artURL(p.slug,i)}" alt="${esc(p.name)} emblem in ${esc(lower(c))}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div>
