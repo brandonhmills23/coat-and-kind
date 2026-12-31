@@ -26,7 +26,7 @@ const types={'.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'};
     await tab.evaluate(async p=>{
       document.body.innerHTML='<div class="art"><img></div><div class="words"><h1></h1><p>Hats, polos, hoodies and more. Coming soon.</p><div class="wordmark">Coat &amp; Tail</div></div>';
       const h=document.querySelector('h1');h.append(p.name+', ');const em=document.createElement('em');em.textContent='embroidered.';h.append(em);
-      const img=document.querySelector('img');img.src=`/img/coats/${p.slug}-0.webp`;await img.decode();await document.fonts.ready;
+      const img=document.querySelector('img');img.src=`/img/coats/${p.slug}-${p.lead}.webp`;await img.decode();await document.fonts.ready;
     },p);
     await tab.screenshot({path:path.join(out,p.url.split('/').pop()+'.jpg'),type:'jpeg',quality:82});
   }
