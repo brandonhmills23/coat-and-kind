@@ -2,6 +2,7 @@
 // Writes a real page for every breed, so search engines can find each one.
 // Run from anywhere after changing breeds, coats, pieces or breed-copy.txt:
 //   node tools/build-breed-pages.js
+// Search wording for single breeds is in breed-details.txt.
 // It makes collections/*.html and sitemap.xml. Don't edit those by hand.
 // Addresses match Shopify's (/collections/golden-retriever), so they can stay
 // the same when the shop moves there.
@@ -31,8 +32,14 @@ const copy=new Map(read('tools/breed-copy.txt').split('\n').filter(l=>l&&l[0]!==
 }));
 const missing=breeds.filter(b=>!copy.has(b.slug)).map(b=>b.slug);
 if(missing.length){console.error('Add these to tools/breed-copy.txt: '+missing.join(', '));process.exit(1);}
+// Breeds with their own search wording. The rest use the shared wording in breedPage().
+const details=new Map(read('tools/breed-details.txt').split('\n').filter(l=>l&&l[0]!=='#').map(l=>{
+  const [slug,...rest]=l.split('|');
+  if(!copy.has(slug)||rest.length!==4||rest.some(t=>!t))throw new Error('Check this line in tools/breed-details.txt: '+slug);
+  return [slug,{seoTitle:rest[0],seoText:rest[1],coatNote:rest[2],pieceNote:rest[3]}];
+}));
 const pages=breeds.map(b=>{
-  const c=copy.get(b.slug);
+  const c={...copy.get(b.slug),...details.get(b.slug)};
   return {...b,...c,kind:pet(b.slug),coats:coats[b.slug],lead:firstTone(b.slug),order:coatOrder(b.slug),url:'/collections/'+c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')};
 });
 if(new Set(pages.map(p=>p.url)).size!==pages.length)throw new Error('Two breeds share an address');
@@ -107,6 +114,7 @@ function related(p){
   const i=same.findIndex(q=>pages.indexOf(q)>pages.indexOf(p)),start=i<0?0:i;
   return [...new Set([...near,...same.slice(start),...same])].slice(0,6);
 }
+const note=t=>t?`\n    <p class="row-note">${esc(t)}</p>`:'';
 function breedPage(p){
   const lower=c=>c.toLowerCase(),n=p.coats.length;
   const list=n>1?p.coats.slice(0,-1).map(lower).join(', ')+' and '+lower(p.coats[n-1]):lower(p.coats[0]);
@@ -116,18 +124,18 @@ function breedPage(p){
   }).join('');
   return page({
     url:p.url,image:`/collections/share/${p.url.split('/').pop()}.jpg`,
-    title:`${p.name} Embroidered Hats & Sweatshirts | Coat & Tail`,
-    description:`A small embroidered ${p.name} emblem for hats, beanies, polos, hoodies and more, in ${n>4?n+' coat colors':(n>1?n+' coat colors: ':'')+list}. Try it on now. Coming soon.`,
+    title:`${p.seoTitle||p.name+' Embroidered Hats & Sweatshirts'} | Coat & Tail`,
+    description:p.seoText||`A small embroidered ${p.name} emblem for hats, beanies, polos, hoodies and more, in ${n>4?n+' coat colors':(n>1?n+' coat colors: ':'')+list}. Try it on now. Coming soon.`,
     crumbs:[[p.kind+'s',groupURL(p.kind)],[p.name,p.url]],
     main:`<section class="browse wrap breed-page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="${groupURL(p.kind)}">${p.kind}s</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
     <div class="breed-intro">
       <div class="still"><img src="/${artURL(p.slug,p.lead,true)}" alt="${esc(p.name)} emblem, ${lower(p.coats[p.lead])}, digital mockup" fetchpriority="high"><small>Mockup</small></div>
-      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',p.lead,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p></div>
+      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',p.lead,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p><p class="ask">Want this breed first? <a class="mail" href="mailto:hello@coatandtail.com?subject=${encodeURIComponent('Coat & Tail: '+p.name+(n>1?', '+lower(p.coats[p.lead]):''))}">Email us</a> at hello@coatandtail.com.</p></div>
     </div>
-    <h2 class="row-title">${n>1?'Pick their':'Their'} <em>coat.</em></h2>
+    <h2 class="row-title">${n>1?'Pick their':'Their'} <em>coat.</em></h2>${note(p.coatNote)}
     <div class="coat-row">${p.order.map(i=>[p.coats[i],i]).map(([c,i])=>`<a href="${tool(p,'cap',i)}"><img src="/${artURL(p.slug,i)}" alt="${esc(p.name)} emblem in ${esc(lower(c))}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div>
-    <h2 class="row-title">See it on the <em>pieces.</em></h2>
+    <h2 class="row-title">See it on the <em>pieces.</em></h2>${note(p.pieceNote)}
     <div class="product-grid">${cards}</div>
     <div class="all-pieces"><a class="cta" href="/#breed/${p.slug}">See all ${Object.keys(product).length} pieces ${icon('arrow')}</a></div>
     <h2 class="row-title">More ${p.kind.toLowerCase()}s to <em>meet.</em></h2>
