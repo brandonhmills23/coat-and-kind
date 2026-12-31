@@ -19,8 +19,8 @@ const stub=new Proxy(function(){},{
 const box=vm.createContext({document:stub,window:stub,matchMedia:stub,history:stub,navigator:stub,location:{hash:'',search:'',href:''},URLSearchParams,console});
 const files=[...read('index.html').matchAll(/<script src="([\w-]+\.js)/g)].map(m=>m[1]);
 const scripts=files.map(read).join('\n').replace(/^render\(\);\s*$/m,''); // define everything, draw nothing
-vm.runInContext(scripts+'\n;globalThis.shop={breeds,coats,product,blank,garment,designHash,artURL,pet};',box);
-const {breeds,coats,product,blank,garment,designHash,artURL,pet}=box.shop;
+vm.runInContext(scripts+'\n;globalThis.shop={breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder};',box);
+const {breeds,coats,product,blank,garment,designHash,artURL,pet,firstTone,coatOrder}=box.shop;
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const version=f=>f+'?v='+crypto.createHash('sha1').update(read(f)).digest('hex').slice(0,8);
@@ -33,7 +33,7 @@ const missing=breeds.filter(b=>!copy.has(b.slug)).map(b=>b.slug);
 if(missing.length){console.error('Add these to tools/breed-copy.txt: '+missing.join(', '));process.exit(1);}
 const pages=breeds.map(b=>{
   const c=copy.get(b.slug);
-  return {...b,...c,kind:pet(b.slug),coats:coats[b.slug],url:'/collections/'+c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')};
+  return {...b,...c,kind:pet(b.slug),coats:coats[b.slug],lead:firstTone(b.slug),order:coatOrder(b.slug),url:'/collections/'+c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')};
 });
 if(new Set(pages.map(p=>p.url)).size!==pages.length)throw new Error('Two breeds share an address');
 
@@ -111,7 +111,7 @@ function breedPage(p){
   const lower=c=>c.toLowerCase(),n=p.coats.length;
   const list=n>1?p.coats.slice(0,-1).map(lower).join(', ')+' and '+lower(p.coats[n-1]):lower(p.coats[0]);
   const cards=shown.map(([type,col])=>{
-    const d={...blank,type,slug:p.slug,col,tone:0};
+    const d={...blank,type,slug:p.slug,col,tone:p.lead};
     return `<article class="product-card"><a href="/${designHash(d)}"><div class="still">${rooted(garment(d))}<small>Mockup</small></div><h3>${product[type].title}</h3></a><p class="breed-caption">${esc(product[type].copy)}</p></article>`;
   }).join('');
   return page({
@@ -122,11 +122,11 @@ function breedPage(p){
     main:`<section class="browse wrap breed-page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="${groupURL(p.kind)}">${p.kind}s</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
     <div class="breed-intro">
-      <img src="/${artURL(p.slug,0,true)}" alt="${esc(p.name)} emblem, ${lower(p.coats[0])}, stitched-look artwork" fetchpriority="high">
-      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',0,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p></div>
+      <img src="/${artURL(p.slug,p.lead,true)}" alt="${esc(p.name)} emblem, ${lower(p.coats[p.lead])}, stitched-look artwork" fetchpriority="high">
+      <div><h1>${esc(p.name)}, <em>embroidered.</em></h1><p>${esc(p.text)}</p><a class="cta" href="${tool(p,'cap',p.lead,'forest')}">Design yours ${icon('arrow')}</a><p class="fine">Not for sale yet. You can try colors, names and a second pet now.</p></div>
     </div>
     <h2 class="row-title">${n>1?'Pick their':'Their'} <em>coat.</em></h2>
-    <div class="coat-row">${p.coats.map((c,i)=>`<a href="${tool(p,'cap',i)}"><img src="/${artURL(p.slug,i)}" alt="${esc(p.name)} emblem in ${esc(lower(c))}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div>
+    <div class="coat-row">${p.order.map(i=>[p.coats[i],i]).map(([c,i])=>`<a href="${tool(p,'cap',i)}"><img src="/${artURL(p.slug,i)}" alt="${esc(p.name)} emblem in ${esc(lower(c))}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div>
     <h2 class="row-title">See it on the <em>pieces.</em></h2>
     <div class="product-grid">${cards}</div>
     <div class="all-pieces"><a class="cta" href="/#breed/${p.slug}">See all ${Object.keys(product).length} pieces ${icon('arrow')}</a></div>
