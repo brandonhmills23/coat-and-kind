@@ -113,9 +113,9 @@ const toneFor = (slug,value)=>/^\d\d?$/.test(value)&&value<coats[slug].length?+v
 const headOn = (type,slug,tone)=>['cap','beanie'].includes(type)&&['frenchie','schnauzer','corgi','golden','lab','pug','dachshund','cat-tuxedo'].includes(slug)&&!(slug==='pug'&&+tone===4);
 // Pictures never open on a garment color the coat would disappear into. Shoppers can still pick it.
 const wear = (type,slug,tone,col)=>{
-  const coat=`${slug}-${tone}`, dark=['frenchie-4','frenchie-6','frenchie-10','schnauzer-3','schnauzer-4','lab-2','lab-6','pug-3','pug-5','dachshund-0','dachshund-6','dachshund-9','cat-tuxedo-0','cat-tuxedo-6'].includes(coat);
+  const coat=`${slug}-${tone}`, dark=['frenchie-4','frenchie-6','frenchie-10','schnauzer-3','schnauzer-4','lab-2','lab-6','pug-3','pug-5','dachshund-0','dachshund-6','dachshund-9','cat-tuxedo-0','cat-tuxedo-6','shihtzu-8','aussie-2','aussie-4','gsp-4','canecorso-1','canecorso-4','mixed-1','mixed-6','pitbull-1','pitbull-5','pitbull-8','greatdane-1','cocker-1','cocker-9','havanese-5','sheltie-2','sheltie-4','rottweiler-0','rottweiler-1','rottweiler-2'].includes(coat);
   if(dark&&['black','navy','charcoal'].includes(col))return 'natural';
-  if(['schnauzer-5','frenchie-3','frenchie-5','frenchie-9','golden-1','lab-3','pug-4','dachshund-4','dachshund-8'].includes(coat)&&['white','ivory','gray','natural'].includes(col))return 'navy';
+  if(['schnauzer-5','frenchie-3','frenchie-5','frenchie-9','golden-1','lab-3','pug-4','dachshund-4','dachshund-8','boxer-5','shihtzu-9','pitbull-9','maltese-0','maltese-1','cocker-4','havanese-3','havanese-4','havanese-6','westie-0','bichon-0','bichon-1','mixed-3','jackrussell-7','jackrussell-8','jackrussell-9','dalmatian-2'].includes(coat)&&['white','ivory','gray','natural'].includes(col))return 'navy';
   return col;
 };
 const artURL = (slug,tone,large)=>`img/coats/${large?'':'small/'}${slug}-${tone}.webp`;
@@ -137,7 +137,7 @@ const closeUps = {
 const facePicture = slug=>sized(`img/phone/close/${slug}.webp`,`<img src="img/close/${slug}.webp" alt="Close-up digital picture of ${closeUps[slug][1]}" width="1240" height="1240" loading="lazy">`);
 const faceNote = slug=>`This is a digital picture of ${closeUps[slug][1].split(' in thread')[0]}, not a photo. We haven’t stitched samples yet. The sewn version is small, so its stitches will be simpler than this. ${link('breed/'+slug,'See the '+closeUps[slug][0])}`;
 const sized = (phone,img)=>`<picture><source media="(max-width:500px)" srcset="${phone}">${img}</picture>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231i`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20261231j`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -189,7 +189,7 @@ function garment(d,mode='',inner=false,first=false){
   const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
   const sew=(slug,tone)=>`<img src="${artURL(slug,headOn(d.type,slug,tone)?tone+'-head':tone,close||worn||size>16)}" alt="" ${!mode&&!first?'loading="lazy"':''}>`;
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
-  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231i`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
+  const file=`${d.type}-${worn?'life':d.col}.webp?v=20261231j`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
   const fabric=mode?picture:sized(`img/phone/${file}`,first?picture.replace('<img','<img fetchpriority="high"'):picture);
   const one=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
@@ -268,7 +268,7 @@ function home(){
   </section>`;
   const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    ${sized('img/phone/hero.webp?v=20261231i',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
+    ${sized('img/phone/hero.webp?v=20261231j',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
       <p>Your dog or cat, embroidered small on caps, beanies, polos, hoodies and more. Coming soon.</p>
