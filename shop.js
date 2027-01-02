@@ -96,7 +96,7 @@ const breedBy = slug => breeds.find(b=>b.slug===slug) || breeds[0];
 const pet = slug => slug.startsWith('cat-')?'Cat':'Dog';
 const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const colorName = (type,col)=>col==='natural'?product[type].light:dyes[col][0];
-const colorHex = (type,col)=>col==='natural'?product[type].shade:dyes[col][1];
+const colorHex = (type,col)=>col==='natural'?product[type].shade:type==='beanie'&&col==='gray'?'#a19f9b':dyes[col][1]; // the beanie's gray is the planned beanie's heather
 // A piece whose own light color is already white, ivory or sage doesn't list it twice.
 const colorsFor = type=>Object.keys(dyes).filter(c=>c==='natural'||dyes[c][0]!==product[type].light);
 const isDark = (type,col)=>{
@@ -116,9 +116,9 @@ const wear = (type,slug,tone,col)=>{
   const coat=`${slug}-${tone}`, dark=['poodle-1','poodle-6','poodle-8','chi-1','chi-5','chi-6','chi-8','cat-black-0','berner-0','doberman-0','doberman-1','doberman-2','goldendoodle-1','goldendoodle-4','gsd-5','cat-tabby-5','cat-mainecoon-5','cat-mainecoon-7','frenchie-4','frenchie-6','frenchie-10','schnauzer-3','schnauzer-4','lab-2','lab-6','pug-3','pug-5','dachshund-0','dachshund-6','dachshund-9','cat-tuxedo-0','cat-tuxedo-6','shihtzu-8','aussie-2','aussie-4','gsp-4','canecorso-1','canecorso-4','mixed-1','mixed-6','pitbull-1','pitbull-5','pitbull-8','greatdane-1','cocker-1','cocker-9','havanese-5','sheltie-2','sheltie-4','rottweiler-0','rottweiler-1','rottweiler-2'].includes(coat);
   // On hats only the head shows, and these coats have a dark head on a lighter body.
   const darkHead=headOn(type,slug,tone)&&(slug==='gsp'||['aussie-5','boxer-4','canecorso-0','canecorso-3','canecorso-5','canecorso-7','cocker-3','cocker-10','dachshund-1','frenchie-8','havanese-9','jackrussell-2','jackrussell-5','jackrussell-9','lab-1','mixed-2','pitbull-7','sheltie-1','springer-1','springer-2','springer-3'].includes(coat));
-  const blueGray=['poodle-8','chi-6','chi-8','doberman-2'].includes(coat);
-  if((dark||darkHead)&&['black','navy','charcoal','forest'].includes(col))return type!=='beanie'?'natural':blueGray?'white':'gray'; // the planned beanie has no natural
-  if(type==='beanie'&&blueGray&&col==='gray')return 'white';
+  const grayCoat=['poodle-8','chi-6','chi-8','doberman-2','lab-6','cat-tuxedo-6','cat-tabby-5','canecorso-0','canecorso-7'].includes(coat);
+  if((dark||darkHead)&&['black','navy','charcoal','forest'].includes(col))return type!=='beanie'?'natural':grayCoat?'white':'gray'; // the planned beanie has no natural
+  if(type==='beanie'&&grayCoat&&col==='gray')return 'white';
   if(['poodle-3','poodle-4','poodle-9','chi-2','chi-3','chi-7','goldendoodle-2','goldendoodle-7','gsd-6','cat-tabby-3','cat-mainecoon-4','cat-mainecoon-6','schnauzer-5','frenchie-3','frenchie-5','frenchie-7','frenchie-9','golden-1','lab-3','pug-4','dachshund-4','dachshund-8','boxer-5','shihtzu-9','pitbull-9','maltese-0','maltese-1','cocker-4','havanese-3','havanese-4','havanese-6','westie-0','bichon-0','bichon-1','mixed-3','jackrussell-7','jackrussell-8','jackrussell-9','dalmatian-2'].includes(coat)&&['white','ivory','gray','natural'].includes(col))return 'navy';
   return col;
 };
@@ -143,7 +143,7 @@ const closeUps = {
 const facePicture = slug=>sized(`img/phone/close/${slug}.webp`,`<img src="img/close/${slug}.webp" alt="Close-up digital picture of ${closeUps[slug][1]}" width="1240" height="1240" loading="lazy">`);
 const faceNote = slug=>`This is a digital picture of ${closeUps[slug][1].split(' in thread')[0]}, not a photo. We haven’t stitched samples yet. The sewn version is small, so its stitches will be simpler than this. ${link('breed/'+slug,'See the '+closeUps[slug][0])}`;
 const sized = (phone,img)=>`<picture><source media="(max-width:500px)" srcset="${phone}">${img}</picture>`;
-const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20270102b`,'','',lazy);
+const tile = (slug,lazy=true)=>photo(`img/tiles/${slug}.webp?v=20270102c`,'','',lazy);
 const back = (href,label)=>`<a class="back" href="#${href}">${icon('arrow')} ${label}</a>`;
 const title = (h,sub='')=>`<div class="title"><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
 
@@ -195,7 +195,7 @@ function garment(d,mode='',inner=false,first=false){
   const zoom=!close?1:socks?2.1:Math.max(1,Math.min(4.6,(two?46:58)/(two?size*2:size))*(inner?.8:1));
   const sew=(slug,tone)=>`<img src="${artURL(slug,headOn(d.type,slug,tone)?tone+'-head':tone,close||worn||size>16)}" alt="" ${!mode&&!first?'loading="lazy"':''}>`;
   const stitch=(pets,dx=0,dy=0)=>`<div class="stitching ${d.flip?'flip':''} ${(worn?d.type==='polo':dark)?'on-dark':''}" style="--dx:${dx};--dy:${dy}"><div class="pets">${pets}</div>${name?`<span class="pet-name">${esc(name)}</span>`:''}</div>`;
-  const file=`${d.type}-${worn?'life':d.col}.webp?v=20270102b`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
+  const file=`${d.type}-${worn?'life':d.col}.webp?v=20270102c`, picture=photo(`img/studio/${file}`,'','fabric',!mode&&!first);
   const fabric=mode?picture:sized(`img/phone/${file}`,first?picture.replace('<img','<img fetchpriority="high"'):picture);
   const one=sew(d.slug,d.tone), other=d.second?sew(d.second,d.tone2):'';
   return `<div ${label} class="sample ${d.type} ${mode} ${p.printed?'printed':''}" style="--x:${x}%;--y:${y}%;--w:${size};--zoom:${zoom};--dye:${colorHex(d.type,d.col)}">
@@ -274,7 +274,7 @@ function home(){
   </section>`;
   const sample={...blank,type:'crew',slug:'corgi',col:'forest',place:'center',second:'cat-tuxedo',name:'Olive & Gus'};
   return `<section class="hero">
-    ${sized('img/phone/hero.webp?v=20270102b',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
+    ${sized('img/phone/hero.webp?v=20270102c',`<img src="img/hero.webp" alt="Concept picture: a golden retriever nose to nose with a woman in a natural cap with a golden retriever emblem" fetchpriority="high">`)}
     <div class="hero-copy">
       <h1>One wardrobe.<br><em>Every breed.</em></h1>
       <p>Your dog or cat, embroidered small on caps, beanies, polos, hoodies and more. Coming soon.</p>
